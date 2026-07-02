@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import type { Attendance, Employee } from '@/types';
 
 type AttendanceWithEmployee = Attendance & { employee: Employee; marked_by?: { name: string; role: string } | null };
@@ -16,15 +17,23 @@ interface AttendanceFilters {
 
 export function useAttendance(filters: AttendanceFilters = {}) {
   const supabase = createClient();
+  const { activeFactoryId, loading: factoryLoading } = useActiveFactory();
   const [records, setRecords] = useState<AttendanceWithEmployee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchRecords = useCallback(async () => {
+    if (factoryLoading) return;
+    if (!activeFactoryId) {
+      setRecords([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     let query = supabase
       .from('attendance')
-      .select('*, employee:employees(*)')
+      .select('*, employee:employees!inner(*)')
+      .eq('employee.factory_id', activeFactoryId)
       .order('attendance_date', { ascending: false });
 
     if (filters.employeeId) query = query.eq('employee_id', filters.employeeId);
@@ -54,7 +63,7 @@ export function useAttendance(filters: AttendanceFilters = {}) {
       setRecords(attendanceData);
     }
     setLoading(false);
-  }, [supabase, filters.employeeId, filters.from, filters.to]);
+  }, [supabase, filters.employeeId, filters.from, filters.to, activeFactoryId, factoryLoading]);
 
   useEffect(() => {
     fetchRecords();

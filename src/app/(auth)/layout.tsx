@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Login — Factory ERP',
-  description: 'Sign in to access the Factory ERP system.',
+  title: 'Login — Vaghani Group ERP',
+  description: 'Sign in to access the Vaghani Group ERP system.',
 };
 
 export default function AuthLayout({

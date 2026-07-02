@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
 export const employeeSchema = z.object({
-  employee_code: z
-    .string()
-    .min(1, 'Employee code is required')
-    .max(20, 'Code too long')
-    .regex(/^[A-Z0-9]+$/, 'Only uppercase letters and numbers'),
   full_name: z
     .string()
     .min(2, 'Name must be at least 2 characters')
@@ -21,6 +16,14 @@ export const employeeSchema = z.object({
     .min(0, 'Rate cannot be negative')
     .max(100000, 'Rate too high'),
   status: z.enum(['active', 'inactive']).default('active'),
+  category: z.enum(['tfo', 'operator', 'supervisor', 'helper'], {
+    required_error: 'Please select a category',
+  }),
+  machines_handled: z
+    .number({ invalid_type_error: 'Must be a number' })
+    .min(0, 'Cannot be negative')
+    .default(0),
+  factory_id: z.string().uuid('Please select a valid factory').optional(),
 });
 
 export type EmployeeFormValues = z.infer<typeof employeeSchema>;

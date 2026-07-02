@@ -9,6 +9,7 @@ import {
   AlertCircle, ArrowUpRight, Wallet
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import type { Employee, Attendance, AdvancePayment } from '@/types';
 
 // Dynamically import recharts (heavy ~500KB library)
@@ -80,11 +81,20 @@ export default function DashboardPage() {
   trendStart.setDate(trendStart.getDate() - 13);
   const trendStartStr = trendStart.toISOString().split('T')[0];
 
+  const { activeFactoryId, loading: factoryLoading } = useActiveFactory();
+
   useEffect(() => {
+    console.log('[Dashboard] useEffect triggered. factoryLoading:', factoryLoading, 'activeFactoryId:', activeFactoryId);
+    if (factoryLoading) return;
+    if (!activeFactoryId) {
+      console.log('[Dashboard] !activeFactoryId is true, setting loading to false and returning.');
+      setLoading(false);
+      return;
+    }
     const fetchAll = async () => {
+      console.log('[Dashboard] fetchAll starting for factory:', activeFactoryId);
       setLoading(true);
 
-      // All fetches in parallel - 5 queries total instead of 15+
       const [
         { count: total },
         { count: active },
@@ -96,17 +106,18 @@ export default function DashboardPage() {
         { data: recAtt },
         { data: recAdv },
       ] = await Promise.all([
-        supabase.from('employees').select('*', { count: 'exact', head: true }),
-        supabase.from('employees').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-        supabase.from('attendance').select('attendance_count').eq('attendance_date', today),
-        supabase.from('attendance').select('attendance_count').gte('attendance_date', from).lte('attendance_date', to),
-        supabase.from('employees').select('id, rate_per_attendance').eq('status', 'active'),
-        supabase.from('advance_payments').select('amount').gte('payment_date', from).lte('payment_date', to),
-        // Get ALL attendance for last 14 days in ONE query
-        supabase.from('attendance').select('attendance_date, attendance_count').gte('attendance_date', trendStartStr).lte('attendance_date', today),
-        supabase.from('attendance').select('*, employee:employees(*)').order('created_at', { ascending: false }).limit(8),
-        supabase.from('advance_payments').select('*, employee:employees(*)').order('created_at', { ascending: false }).limit(8),
+        supabase.from('employees').select('*', { count: 'exact', head: true }).eq('factory_id', activeFactoryId),
+        supabase.from('employees').select('*', { count: 'exact', head: true }).eq('status', 'active').eq('factory_id', activeFactoryId),
+        supabase.from('attendance').select('attendance_count, employee:employees!inner(*)').eq('attendance_date', today).eq('employee.factory_id', activeFactoryId),
+        supabase.from('attendance').select('attendance_count, employee:employees!inner(*)').gte('attendance_date', from).lte('attendance_date', to).eq('employee.factory_id', activeFactoryId),
+        supabase.from('employees').select('id, rate_per_attendance').eq('status', 'active').eq('factory_id', activeFactoryId),
+        supabase.from('advance_payments').select('amount, employee:employees!inner(*)').gte('payment_date', from).lte('payment_date', to).eq('employee.factory_id', activeFactoryId),
+        supabase.from('attendance').select('attendance_date, attendance_count, employee:employees!inner(*)').gte('attendance_date', trendStartStr).lte('attendance_date', today).eq('employee.factory_id', activeFactoryId),
+        supabase.from('attendance').select('*, employee:employees!inner(*)').order('created_at', { ascending: false }).eq('employee.factory_id', activeFactoryId).limit(8),
+        supabase.from('advance_payments').select('*, employee:employees!inner(*)').order('created_at', { ascending: false }).eq('employee.factory_id', activeFactoryId).limit(8),
       ]);
+
+      console.log('[Dashboard] fetchAll complete. total:', total, 'active:', active, 'todayAtt:', todayAtt?.length, 'monthAtt:', monthAtt?.length);
 
       const todayTotal = (todayAtt || []).reduce((s, r) => s + r.attendance_count, 0);
       const monthTotal = (monthAtt || []).reduce((s, r) => s + r.attendance_count, 0);
@@ -114,16 +125,14 @@ export default function DashboardPage() {
 
       // Build attendance → rate map for salary calculation (no loop queries)
       const attByEmployee = new Map<string, number>();
-      for (const row of monthAtt || []) {
-        // We need per-employee attendance for salary - use a simpler estimate
-        // (gross salary query from salary_reports if available, else estimate)
-      }
+
       // Calculate salary liability from employees + monthAtt grouped
       const { data: monthAttDetailed } = await supabase
         .from('attendance')
-        .select('employee_id, attendance_count')
+        .select('employee_id, attendance_count, employee:employees!inner(*)')
         .gte('attendance_date', from)
-        .lte('attendance_date', to);
+        .lte('attendance_date', to)
+        .eq('employee.factory_id', activeFactoryId);
 
       for (const row of monthAttDetailed || []) {
         attByEmployee.set(row.employee_id, (attByEmployee.get(row.employee_id) || 0) + row.attendance_count);
@@ -172,7 +181,7 @@ export default function DashboardPage() {
 
     fetchAll();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [activeFactoryId, factoryLoading]);
 
   const kpiCards: KPI[] = [
     {

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { toast } from 'sonner';
 import { Plus, Trash2, Loader2, Shield, X } from 'lucide-react';
 import type { Admin, UserRole } from '@/types';
@@ -10,6 +11,7 @@ import type { Admin, UserRole } from '@/types';
 export default function AdminsPage() {
   const supabase = createClient();
   const { isSuperAdmin, user } = useAuth();
+  const { factories } = useActiveFactory();
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -20,15 +22,21 @@ export default function AdminsPage() {
   const [newName, setNewName] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('admin');
   const [newPassword, setNewPassword] = useState('');
+  const [newFactoryId, setNewFactoryId] = useState('');
   const [creating, setCreating] = useState(false);
 
   const fetchAdmins = async () => {
-    const { data } = await supabase.from('admins').select('*').order('created_at');
+    const { data } = await supabase.from('admins').select('*, factory:factories(*)').order('created_at');
     setAdmins((data || []) as Admin[]);
     setLoading(false);
   };
 
-  useEffect(() => { fetchAdmins(); }, []);
+  useEffect(() => {
+    fetchAdmins();
+    if (factories.length > 0) {
+      setNewFactoryId(factories[0].id);
+    }
+  }, [factories]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,11 +44,16 @@ export default function AdminsPage() {
     setCreating(true);
 
     // Create auth user via Supabase Admin API (server-side)
-    // This requires a server-side API route since signUp from client creates session
     const res = await fetch('/api/admins/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: newEmail, password: newPassword, name: newName, role: newRole }),
+      body: JSON.stringify({ 
+        email: newEmail, 
+        password: newPassword, 
+        name: newName, 
+        role: newRole,
+        factoryId: newRole === 'super_admin' ? null : newFactoryId
+      }),
     });
 
     const result = await res.json();
@@ -121,6 +134,7 @@ export default function AdminsPage() {
             <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
               <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Name</th>
               <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden sm:table-cell">Email</th>
+              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Factory</th>
               <th className="text-center px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Role</th>
               <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Actions</th>
             </tr>
@@ -129,11 +143,11 @@ export default function AdminsPage() {
             {loading ? (
               [...Array(3)].map((_, i) => (
                 <tr key={i} className="border-b border-slate-50">
-                  {[...Array(4)].map((_, j) => <td key={j} className="px-4 py-3"><div className="h-4 rounded skeleton-shimmer" /></td>)}
+                  {[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><div className="h-4 rounded skeleton-shimmer" /></td>)}
                 </tr>
               ))
             ) : admins.length === 0 ? (
-              <tr><td colSpan={4} className="text-center py-12 text-slate-400">No admins found</td></tr>
+              <tr><td colSpan={5} className="text-center py-12 text-slate-400">No admins found</td></tr>
             ) : (
               admins.map((admin) => (
                 <tr key={admin.id} className="border-b border-slate-50 dark:border-slate-800/50 table-row-hover">
@@ -149,6 +163,15 @@ export default function AdminsPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-slate-500 hidden sm:table-cell">{admin.email}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                    {admin.role === 'super_admin' ? (
+                      <span className="text-xs text-slate-400 italic">All Factories</span>
+                    ) : (
+                      <span className="text-xs font-medium">
+                        {(admin as any).factory?.factory_name || 'No Factory'}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-center">
                     <select
                       value={admin.role}
@@ -228,6 +251,24 @@ export default function AdminsPage() {
                   <option value="super_admin">Super Admin</option>
                 </select>
               </div>
+              {newRole !== 'super_admin' && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Assigned Factory</label>
+                  <select 
+                    value={newFactoryId} 
+                    onChange={(e) => setNewFactoryId(e.target.value)} 
+                    required
+                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                  >
+                    <option value="">Select Factory</option>
+                    {factories.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.factory_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className="flex gap-3 pt-1">
                 <button type="submit" disabled={creating} className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm rounded-lg transition disabled:opacity-60">
                   {creating && <Loader2 className="w-4 h-4 animate-spin" />}

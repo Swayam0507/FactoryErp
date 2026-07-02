@@ -90,8 +90,7 @@ export function Sidebar({ onClose }: SidebarProps) {
             <Building2 className="w-5 h-5 text-white" />
           </div>
           <div>
-            <p className="text-white font-bold text-sm leading-tight tracking-wide">VivekBhai</p>
-            <p className="text-zinc-400 text-xs font-medium">Industries ERP</p>
+            <p className="text-white font-bold text-base leading-tight tracking-wide">Vaghani Group</p>
           </div>
         </div>
         {onClose && (

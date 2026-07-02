@@ -8,10 +8,10 @@ const font = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' });
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'VivekBhai Industries — Factory ERP',
+  title: 'Vaghani Group — ERP',
   description:
     'Production-ready factory attendance, salary, and employee management system.',
-  keywords: 'factory ERP, attendance management, salary management, employee management',
+  keywords: 'Vaghani Group, ERP, attendance management, salary management, employee management',
 };
 
 export default function RootLayout({

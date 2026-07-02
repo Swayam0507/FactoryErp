@@ -14,9 +14,14 @@ export async function POST(request: NextRequest) {
   }
 
   // Fetch WhatsApp settings
+  if (!payload.factoryId) {
+    return NextResponse.json({ error: 'Missing factoryId' }, { status: 400 });
+  }
+
   const { data: settings } = await supabase
-    .from('factory_settings')
+    .from('factories')
     .select('whatsapp_phone_id, whatsapp_token, whatsapp_enabled')
+    .eq('id', payload.factoryId)
     .single();
 
   if (!settings?.whatsapp_enabled) {

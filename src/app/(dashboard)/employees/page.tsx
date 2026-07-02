@@ -11,9 +11,16 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { exportEmployeesToExcel } from '@/lib/excel/exporters';
-import type { Employee } from '@/types';
+import type { Employee, EmployeeCategory } from '@/types';
 
 const PAGE_SIZE = 15;
+
+const CATEGORY_BADGE: Record<string, { bg: string; text: string; label: string }> = {
+  tfo: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400', label: 'TFO' },
+  operator: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', label: 'Operator' },
+  supervisor: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400', label: 'Supervisor' },
+  helper: { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-400', label: 'Helper' },
+};
 
 export default function EmployeesPage() {
   const { employees, loading, deleteEmployee, updateEmployee } = useEmployees(true);
@@ -21,6 +28,7 @@ export default function EmployeesPage() {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | EmployeeCategory>('all');
   const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -33,9 +41,11 @@ export default function EmployeesPage() {
         (e.mobile_number || '').includes(search);
       const matchesStatus =
         statusFilter === 'all' || e.status === statusFilter;
-      return matchesSearch && matchesStatus;
+      const matchesCategory =
+        categoryFilter === 'all' || e.category === categoryFilter;
+      return matchesSearch && matchesStatus && matchesCategory;
     });
-  }, [employees, search, statusFilter]);
+  }, [employees, search, statusFilter, categoryFilter]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -113,6 +123,17 @@ export default function EmployeesPage() {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
+          <select
+            value={categoryFilter}
+            onChange={(e) => { setCategoryFilter(e.target.value as typeof categoryFilter); setPage(1); }}
+            className="border border-slate-200 dark:border-slate-700 rounded-lg text-sm px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="all">All Categories</option>
+            <option value="tfo">TFO</option>
+            <option value="operator">Operator</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="helper">Helper</option>
+          </select>
         </div>
       </div>
 
@@ -125,8 +146,8 @@ export default function EmployeesPage() {
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 w-12">#</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Code</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Name</th>
+                <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Category</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden md:table-cell">Mobile</th>
-                <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden lg:table-cell">Joining Date</th>
                 <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden sm:table-cell">Rate/Att.</th>
                 <th className="text-center px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Status</th>
                 <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Actions</th>
@@ -150,72 +171,82 @@ export default function EmployeesPage() {
                   </td>
                 </tr>
               ) : (
-                paginated.map((emp, idx) => (
-                  <tr key={emp.id} className="border-b border-slate-50 dark:border-slate-800/50 table-row-hover">
-                    <td className="px-4 py-3 text-slate-400 text-xs">{(page - 1) * PAGE_SIZE + idx + 1}</td>
-                    <td className="px-4 py-3">
-                      <span className="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
-                        {emp.employee_code}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/employees/${emp.id}`}
-                        className="font-medium text-slate-800 dark:text-slate-200 hover:text-blue-600 transition"
-                      >
-                        {emp.full_name}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-slate-500 hidden md:table-cell">{emp.mobile_number || '—'}</td>
-                    <td className="px-4 py-3 text-slate-500 hidden lg:table-cell">{formatDate(emp.joining_date)}</td>
-                    <td className="px-4 py-3 text-right font-medium text-slate-700 dark:text-slate-300 hidden sm:table-cell">
-                      {formatCurrency(emp.rate_per_attendance)}
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                        emp.status === 'active'
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                          : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
-                      }`}>
-                        {emp.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        {canWrite && (
-                          <button
-                            onClick={() => handleToggleStatus(emp)}
-                            title={emp.status === 'active' ? 'Deactivate' : 'Activate'}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition"
-                          >
-                            {emp.status === 'active' ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
-                          </button>
+                paginated.map((emp, idx) => {
+                  const cat = CATEGORY_BADGE[emp.category] || CATEGORY_BADGE.helper;
+                  return (
+                    <tr key={emp.id} className="border-b border-slate-50 dark:border-slate-800/50 table-row-hover">
+                      <td className="px-4 py-3 text-slate-400 text-xs">{(page - 1) * PAGE_SIZE + idx + 1}</td>
+                      <td className="px-4 py-3">
+                        <span className="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded">
+                          {emp.employee_code}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Link
+                          href={`/employees/${emp.id}`}
+                          className="font-medium text-slate-800 dark:text-slate-200 hover:text-blue-600 transition"
+                        >
+                          {emp.full_name}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${cat.bg} ${cat.text}`}>
+                          {cat.label}
+                        </span>
+                        {(emp.category === 'tfo' || emp.category === 'operator') && emp.machines_handled > 0 && (
+                          <span className="text-[10px] text-slate-400 ml-1">{emp.machines_handled}m</span>
                         )}
-                        {canWrite && (
-                          <Link
-                            href={`/employees/${emp.id}/edit`}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </Link>
-                        )}
-                        {isSuperAdmin && (
-                          <button
-                            onClick={() => handleDelete(emp)}
-                            disabled={deletingId === emp.id}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-50"
-                          >
-                            {deletingId === emp.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Trash2 className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                      <td className="px-4 py-3 text-slate-500 hidden md:table-cell">{emp.mobile_number || '—'}</td>
+                      <td className="px-4 py-3 text-right font-medium text-slate-700 dark:text-slate-300 hidden sm:table-cell">
+                        {formatCurrency(emp.rate_per_attendance)}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+                          emp.status === 'active'
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                            : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                        }`}>
+                          {emp.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          {canWrite && (
+                            <button
+                              onClick={() => handleToggleStatus(emp)}
+                              title={emp.status === 'active' ? 'Deactivate' : 'Activate'}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition"
+                            >
+                              {emp.status === 'active' ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                            </button>
+                          )}
+                          {canWrite && (
+                            <Link
+                              href={`/employees/${emp.id}/edit`}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </Link>
+                          )}
+                          {isSuperAdmin && (
+                            <button
+                              onClick={() => handleDelete(emp)}
+                              disabled={deletingId === emp.id}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-50"
+                            >
+                              {deletingId === emp.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

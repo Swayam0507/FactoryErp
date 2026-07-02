@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Forbidden — Super Admin only' }, { status: 403 });
   }
 
-  const { email, password, name, role } = await request.json();
+  const { email, password, name, role, factoryId } = await request.json();
   if (!email || !password || !name || !role) {
     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
   }
@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
     name,
     email,
     role,
+    factory_id: role === 'super_admin' ? null : factoryId || null,
   });
 
   if (insertErr) {

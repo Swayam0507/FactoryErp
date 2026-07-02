@@ -7,6 +7,26 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ============================================================
+-- TABLE: factories
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.factories (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  factory_name        TEXT NOT NULL,
+  factory_address     TEXT DEFAULT '',
+  logo_url            TEXT DEFAULT '',
+  whatsapp_phone_id   TEXT DEFAULT '',
+  whatsapp_token      TEXT DEFAULT '',
+  whatsapp_enabled    BOOLEAN DEFAULT FALSE,
+  created_at          TIMESTAMPTZ DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Insert default factory if not exists
+INSERT INTO public.factories (id, factory_name)
+VALUES ('d0000000-0000-0000-0000-000000000001'::UUID, 'VivekBhai Industries')
+ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
 -- TABLE: admins (maps auth.users → role)
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.admins (
@@ -14,6 +34,7 @@ CREATE TABLE IF NOT EXISTS public.admins (
   name        TEXT NOT NULL,
   email       TEXT UNIQUE NOT NULL,
   role        TEXT NOT NULL DEFAULT 'admin' CHECK (role IN ('super_admin', 'admin', 'viewer')),
+  factory_id  UUID REFERENCES public.factories(id) ON DELETE SET NULL,
   created_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -29,6 +50,7 @@ CREATE TABLE IF NOT EXISTS public.employees (
   joining_date         DATE,
   rate_per_attendance  NUMERIC(10,2) NOT NULL DEFAULT 0,
   status               TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+  factory_id           UUID NOT NULL REFERENCES public.factories(id) ON DELETE CASCADE,
   created_at           TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -80,24 +102,8 @@ CREATE TABLE IF NOT EXISTS public.salary_reports (
   UNIQUE(employee_id, month, year)
 );
 
--- ============================================================
--- TABLE: factory_settings (singleton, id always = 1)
--- ============================================================
-CREATE TABLE IF NOT EXISTS public.factory_settings (
-  id                  INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  factory_name        TEXT NOT NULL DEFAULT 'VivekBhai Industries',
-  factory_address     TEXT DEFAULT '',
-  logo_url            TEXT DEFAULT '',
-  whatsapp_phone_id   TEXT DEFAULT '',
-  whatsapp_token      TEXT DEFAULT '',
-  whatsapp_enabled    BOOLEAN DEFAULT FALSE,
-  updated_at          TIMESTAMPTZ DEFAULT NOW()
-);
-
--- Insert default settings if not exists
-INSERT INTO public.factory_settings (id, factory_name)
-VALUES (1, 'VivekBhai Industries')
-ON CONFLICT (id) DO NOTHING;
+-- Note: factory_settings table was replaced by the factories table defined above.
+CREATE INDEX IF NOT EXISTS idx_employees_factory_id ON public.employees(factory_id);
 
 -- ============================================================
 -- INDEXES for performance
@@ -120,12 +126,18 @@ ALTER TABLE public.employees ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.attendance ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.advance_payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.salary_reports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.factory_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.factories ENABLE ROW LEVEL SECURITY;
 
 -- Helper function: get current user's role
 CREATE OR REPLACE FUNCTION public.get_my_role()
 RETURNS TEXT AS $$
   SELECT role FROM public.admins WHERE id = auth.uid();
+$$ LANGUAGE SQL SECURITY DEFINER STABLE;
+
+-- Helper function: get current user's factory ID
+CREATE OR REPLACE FUNCTION public.get_my_factory_id()
+RETURNS UUID AS $$
+  SELECT factory_id FROM public.admins WHERE id = auth.uid();
 $$ LANGUAGE SQL SECURITY DEFINER STABLE;
 
 -- ---- admins table policies ----
@@ -143,34 +155,84 @@ CREATE POLICY "admins_delete_super" ON public.admins
 
 -- ---- employees table policies ----
 CREATE POLICY "employees_select_all_auth" ON public.employees
-  FOR SELECT USING (auth.role() = 'authenticated');
+  FOR SELECT USING (
+    public.get_my_role() = 'super_admin' 
+    OR factory_id = public.get_my_factory_id()
+  );
 
 CREATE POLICY "employees_insert_admin" ON public.employees
-  FOR INSERT WITH CHECK (public.get_my_role() IN ('super_admin', 'admin'));
+  FOR INSERT WITH CHECK (
+    public.get_my_role() = 'super_admin'
+    OR (public.get_my_role() = 'admin' AND factory_id = public.get_my_factory_id())
+  );
 
 CREATE POLICY "employees_update_admin" ON public.employees
-  FOR UPDATE USING (public.get_my_role() IN ('super_admin', 'admin'));
+  FOR UPDATE USING (
+    public.get_my_role() = 'super_admin'
+    OR (public.get_my_role() = 'admin' AND factory_id = public.get_my_factory_id())
+  );
 
 CREATE POLICY "employees_delete_super" ON public.employees
   FOR DELETE USING (public.get_my_role() = 'super_admin');
 
 -- ---- attendance table policies ----
 CREATE POLICY "attendance_select_all_auth" ON public.attendance
-  FOR SELECT USING (auth.role() = 'authenticated');
+  FOR SELECT USING (
+    public.get_my_role() = 'super_admin'
+    OR EXISTS (
+      SELECT 1 FROM public.employees e 
+      WHERE e.id = employee_id AND e.factory_id = public.get_my_factory_id()
+    )
+  );
 
 CREATE POLICY "attendance_insert_admin" ON public.attendance
-  FOR INSERT WITH CHECK (public.get_my_role() IN ('super_admin', 'admin'));
+  FOR INSERT WITH CHECK (
+    public.get_my_role() = 'super_admin'
+    OR (
+      public.get_my_role() = 'admin' 
+      AND EXISTS (
+        SELECT 1 FROM public.employees e 
+        WHERE e.id = employee_id AND e.factory_id = public.get_my_factory_id()
+      )
+    )
+  );
 
 CREATE POLICY "attendance_update_admin" ON public.attendance
-  FOR UPDATE USING (public.get_my_role() IN ('super_admin', 'admin'));
+  FOR UPDATE USING (
+    public.get_my_role() = 'super_admin'
+    OR (
+      public.get_my_role() = 'admin' 
+      AND EXISTS (
+        SELECT 1 FROM public.employees e 
+        WHERE e.id = employee_id AND e.factory_id = public.get_my_factory_id()
+      )
+    )
+  );
 
 CREATE POLICY "attendance_delete_admin" ON public.attendance
-  FOR DELETE USING (public.get_my_role() IN ('super_admin', 'admin'));
+  FOR DELETE USING (
+    public.get_my_role() = 'super_admin'
+    OR (
+      public.get_my_role() = 'admin' 
+      AND EXISTS (
+        SELECT 1 FROM public.employees e 
+        WHERE e.id = employee_id AND e.factory_id = public.get_my_factory_id()
+      )
+    )
+  );
 
 -- ---- advance_payments table policies ----
--- admin (attendance manager) cannot view/manage advances
 CREATE POLICY "advances_select_super" ON public.advance_payments
-  FOR SELECT USING (public.get_my_role() IN ('super_admin', 'viewer'));
+  FOR SELECT USING (
+    public.get_my_role() = 'super_admin'
+    OR (
+      public.get_my_role() = 'viewer' 
+      AND EXISTS (
+        SELECT 1 FROM public.employees e 
+        WHERE e.id = employee_id AND e.factory_id = public.get_my_factory_id()
+      )
+    )
+  );
 
 CREATE POLICY "advances_insert_super" ON public.advance_payments
   FOR INSERT WITH CHECK (public.get_my_role() = 'super_admin');
@@ -182,9 +244,17 @@ CREATE POLICY "advances_delete_super" ON public.advance_payments
   FOR DELETE USING (public.get_my_role() = 'super_admin');
 
 -- ---- salary_reports table policies ----
--- admin (attendance manager) cannot view salary reports
 CREATE POLICY "salary_select_super" ON public.salary_reports
-  FOR SELECT USING (public.get_my_role() IN ('super_admin', 'viewer'));
+  FOR SELECT USING (
+    public.get_my_role() = 'super_admin'
+    OR (
+      public.get_my_role() = 'viewer' 
+      AND EXISTS (
+        SELECT 1 FROM public.employees e 
+        WHERE e.id = employee_id AND e.factory_id = public.get_my_factory_id()
+      )
+    )
+  );
 
 CREATE POLICY "salary_insert_super" ON public.salary_reports
   FOR INSERT WITH CHECK (public.get_my_role() = 'super_admin');
@@ -195,15 +265,24 @@ CREATE POLICY "salary_update_super" ON public.salary_reports
 CREATE POLICY "salary_delete_super" ON public.salary_reports
   FOR DELETE USING (public.get_my_role() = 'super_admin');
 
--- ---- factory_settings table policies ----
-CREATE POLICY "settings_select_all_auth" ON public.factory_settings
-  FOR SELECT USING (auth.role() = 'authenticated');
+-- ---- factories table policies ----
+CREATE POLICY "factories_select_all_auth" ON public.factories
+  FOR SELECT USING (
+    public.get_my_role() = 'super_admin'
+    OR id = public.get_my_factory_id()
+  );
 
-CREATE POLICY "settings_update_super" ON public.factory_settings
-  FOR UPDATE USING (public.get_my_role() = 'super_admin');
-
-CREATE POLICY "settings_insert_super" ON public.factory_settings
+CREATE POLICY "factories_insert_super" ON public.factories
   FOR INSERT WITH CHECK (public.get_my_role() = 'super_admin');
+
+CREATE POLICY "factories_update_super" ON public.factories
+  FOR UPDATE USING (
+    public.get_my_role() = 'super_admin'
+    OR (public.get_my_role() = 'admin' AND id = public.get_my_factory_id())
+  );
+
+CREATE POLICY "factories_delete_super" ON public.factories
+  FOR DELETE USING (public.get_my_role() = 'super_admin');
 
 -- ============================================================
 -- STORAGE BUCKET for logos

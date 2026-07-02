@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import type { SalaryReport, Employee } from '@/types';
 import { getMonthlyAttendance } from './useAttendance';
 import { getMonthlyAdvances } from './useAdvances';
@@ -10,25 +11,33 @@ type SalaryReportWithEmployee = SalaryReport & { employee: Employee };
 
 export function useSalary() {
   const supabase = createClient();
+  const { activeFactoryId, loading: factoryLoading } = useActiveFactory();
   const [reports, setReports] = useState<SalaryReportWithEmployee[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchReports = useCallback(
     async (month: number, year: number) => {
+      if (factoryLoading) return;
+      if (!activeFactoryId) {
+        setReports([]);
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       const { data, error: err } = await supabase
         .from('salary_reports')
-        .select('*, employee:employees(*)')
+        .select('*, employee:employees!inner(*)')
         .eq('month', month)
         .eq('year', year)
+        .eq('employee.factory_id', activeFactoryId)
         .order('employee(full_name)', { ascending: true });
 
       if (err) setError(err.message);
       else setReports((data as SalaryReportWithEmployee[]) || []);
       setLoading(false);
     },
-    [supabase]
+    [supabase, activeFactoryId, factoryLoading]
   );
 
   const generateMonthlyReport = async (
@@ -36,14 +45,16 @@ export function useSalary() {
     year: number,
     generatedBy: string
   ): Promise<SalaryReportWithEmployee[]> => {
+    if (!activeFactoryId) throw new Error('No active factory selected');
     setLoading(true);
     setError(null);
 
-    // Fetch all active employees
+    // Fetch all active employees for this active factory
     const { data: employees, error: empErr } = await supabase
       .from('employees')
       .select('*')
-      .eq('status', 'active');
+      .eq('status', 'active')
+      .eq('factory_id', activeFactoryId);
 
     if (empErr) {
       setError(empErr.message);

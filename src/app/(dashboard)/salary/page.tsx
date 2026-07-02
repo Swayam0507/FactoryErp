@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSalary } from '@/hooks/useSalary';
 import { useAuth } from '@/hooks/useAuth';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { formatCurrency, formatMonthYear, MONTHS, getYearOptions, getCurrentMonthYear } from '@/lib/utils';
 import { exportSalaryToExcel } from '@/lib/excel/exporters';
 import { createClient } from '@/lib/supabase/client';
@@ -19,6 +20,7 @@ export default function SalaryPage() {
   const { reports, loading, fetchReports, generateMonthlyReport } = useSalary();
   const { user, canWrite } = useAuth();
   const { sendNotification } = useWhatsApp();
+  const { activeFactory } = useActiveFactory();
 
   const { month: curMonth, year: curYear } = getCurrentMonthYear();
   const [month, setMonth] = useState(curMonth);
@@ -100,22 +102,20 @@ export default function SalaryPage() {
   };
 
   const handleDownloadPDF = async (report: SalaryReport & { employee: Employee }) => {
-    const { data: settings } = await supabase.from('factory_settings').select('*').single();
     const { downloadSalarySlip } = await import('@/lib/pdf/salarySlip');
     downloadSalarySlip({
       report,
       employee: report.employee,
-      settings: (settings || { factory_name: 'VivekBhai Industries' }) as FactorySettings,
+      settings: (activeFactory || { factory_name: 'Vaghani Group' }) as any,
     });
   };
 
   const handleBulkPDF = async () => {
     if (reports.length === 0) { toast.error('No reports to download'); return; }
-    const { data: settings } = await supabase.from('factory_settings').select('*').single();
     const { generateBulkSalarySlips } = await import('@/lib/pdf/salarySlip');
     generateBulkSalarySlips(
       reports as (SalaryReport & { employee: Employee })[],
-      (settings || { factory_name: 'VivekBhai Industries' }) as FactorySettings
+      (activeFactory || { factory_name: 'Vaghani Group' }) as any
     );
     toast.success('Downloading salary slips…');
   };

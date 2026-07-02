@@ -6,11 +6,12 @@ import { createClient } from '@/lib/supabase/client';
 import { formatDate, formatCurrency, getCurrentMonthYear, getMonthRange } from '@/lib/utils';
 import {
   ArrowLeft, Pencil, Phone, MapPin, Calendar, IndianRupee,
-  CalendarCheck, Wallet, BarChart3
+  CalendarCheck, Wallet, BarChart3, Factory as FactoryIcon, Settings2
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import type { Employee, Attendance, AdvancePayment, SalaryReport } from '@/types';
+
 
 type Tab = 'details' | 'attendance' | 'advances' | 'salary';
 
@@ -30,7 +31,7 @@ export default function EmployeeProfilePage() {
   useEffect(() => {
     const fetch = async () => {
       setLoading(true);
-      const { data } = await supabase.from('employees').select('*').eq('id', id).single();
+      const { data } = await supabase.from('employees').select('*, factory:factories(*)').eq('id', id).single();
       setEmployee(data as Employee);
 
       const [{ data: att }, { data: adv }, { data: sal }] = await Promise.all([
@@ -107,6 +108,24 @@ export default function EmployeeProfilePage() {
             <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
               <IndianRupee className="w-4 h-4 text-slate-400" />
               Rate: {formatCurrency(employee.rate_per_attendance)} / attendance
+            </div>
+            <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <FactoryIcon className="w-4 h-4 text-slate-400" />
+              <span>Factory: {(employee as any).factory?.factory_name || 'Loading...'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <Settings2 className="w-4 h-4 text-slate-400" />
+              <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
+                employee.category === 'tfo' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                employee.category === 'operator' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
+                employee.category === 'supervisor' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' :
+                'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+              }`}>
+                {(employee.category || 'helper').toUpperCase()}
+              </span>
+              {(employee.category === 'tfo' || employee.category === 'operator') && employee.machines_handled > 0 && (
+                <span className="text-xs text-slate-400">· {employee.machines_handled} machine{employee.machines_handled !== 1 ? 's' : ''}</span>
+              )}
             </div>
             <div className="flex items-center gap-2 text-sm">
               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${employee.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
@@ -265,10 +284,14 @@ export default function EmployeeProfilePage() {
               {[
                 { label: 'Employee Code', value: employee.employee_code },
                 { label: 'Full Name', value: employee.full_name },
+                { label: 'Category', value: (employee.category || 'helper').toUpperCase() },
                 { label: 'Mobile Number', value: employee.mobile_number || '—' },
                 { label: 'Joining Date', value: formatDate(employee.joining_date) },
                 { label: 'Rate per Attendance', value: formatCurrency(employee.rate_per_attendance) },
                 { label: 'Status', value: employee.status },
+                ...(employee.category === 'tfo' || employee.category === 'operator'
+                  ? [{ label: 'Machines Handled', value: String(employee.machines_handled || 0) }]
+                  : []),
                 { label: 'Address', value: employee.address || '—' },
                 { label: 'Created At', value: formatDate(employee.created_at) },
               ].map(({ label, value }) => (

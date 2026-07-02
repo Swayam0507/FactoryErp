@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
+import { FactoryProvider } from '@/hooks/useActiveFactory';
 
 export default function DashboardLayout({
   children,
@@ -44,32 +45,34 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen bg-zinc-50 overflow-hidden">
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:flex">
-        <Sidebar />
-      </div>
-
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <div className="relative z-50 flex">
-            <Sidebar onClose={() => setSidebarOpen(false)} />
-          </div>
+    <FactoryProvider>
+      <div className="flex h-screen bg-zinc-50 overflow-hidden">
+        {/* Desktop Sidebar */}
+        <div className="hidden lg:flex">
+          <Sidebar />
         </div>
-      )}
 
-      {/* Main Content */}
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <Topbar onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto scrollbar-thin p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        {/* Mobile Sidebar Overlay */}
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+              onClick={() => setSidebarOpen(false)}
+            />
+            <div className="relative z-50 flex">
+              <Sidebar onClose={() => setSidebarOpen(false)} />
+            </div>
+          </div>
+        )}
+
+        {/* Main Content */}
+        <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+          <Topbar onMenuClick={() => setSidebarOpen(true)} />
+          <main className="flex-1 overflow-y-auto scrollbar-thin p-4 sm:p-6 lg:p-8">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </FactoryProvider>
   );
 }

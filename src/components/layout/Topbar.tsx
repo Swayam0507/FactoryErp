@@ -1,14 +1,86 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Menu, Bell, Search, Check, Trash2, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+import { Menu, Bell, Search, Check, Trash2, AlertCircle, Info, AlertTriangle, Factory as FactoryIcon, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { formatDate } from '@/lib/utils';
 
 interface TopbarProps {
   onMenuClick: () => void;
   title?: string;
+}
+
+function FactorySwitcher() {
+  const { role } = useAuth();
+  const { activeFactory, factories, setActiveFactoryId, loading } = useActiveFactory();
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
+
+  if (loading) {
+    return (
+      <div className="h-9 px-3 bg-zinc-100 dark:bg-slate-800 rounded-xl flex items-center gap-2 animate-pulse w-36" />
+    );
+  }
+
+  if (role !== 'super_admin') {
+    return (
+      <div className="h-9 px-3 bg-zinc-100 dark:bg-slate-800 border border-zinc-200/50 dark:border-slate-700/50 rounded-xl flex items-center gap-2 text-zinc-700 dark:text-zinc-300 text-xs font-semibold shadow-sm">
+        <FactoryIcon className="w-3.5 h-3.5 text-indigo-500" />
+        <span className="truncate max-w-[120px]">{activeFactory?.factory_name || 'No Factory'}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="h-9 px-3 bg-white dark:bg-slate-900 border border-zinc-200/80 dark:border-slate-700/80 hover:border-indigo-300 dark:hover:border-indigo-800/80 rounded-xl flex items-center gap-2 text-zinc-700 dark:text-zinc-300 text-xs font-semibold transition-all shadow-sm cursor-pointer"
+      >
+        <FactoryIcon className="w-3.5 h-3.5 text-indigo-500" />
+        <span className="truncate max-w-[120px]">{activeFactory?.factory_name || 'Select Factory'}</span>
+        <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+      </button>
+
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-slate-100 dark:border-slate-800 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="p-2 space-y-0.5">
+            {factories.map((f) => (
+              <button
+                key={f.id}
+                onClick={() => {
+                  setActiveFactoryId(f.id);
+                  setIsOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2 text-xs rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
+                  f.id === activeFactory?.id
+                    ? 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-semibold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-slate-800/50'
+                }`}
+              >
+                <span className="truncate">{f.factory_name}</span>
+                {f.id === activeFactory?.id && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function NotificationDropdown() {
@@ -143,6 +215,9 @@ export function Topbar({ onMenuClick, title }: TopbarProps) {
 
       {/* Right actions */}
       <div className="flex items-center gap-2.5">
+        {/* Factory Switcher switcher */}
+        <FactorySwitcher />
+
         {/* Notifications bell dropdown */}
         <NotificationDropdown />
 

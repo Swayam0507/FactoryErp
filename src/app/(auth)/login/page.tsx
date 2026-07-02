@@ -54,7 +54,7 @@ export default function LoginPage() {
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-xl shadow-indigo-500/30 mb-4 ring-1 ring-white/10">
           <Building2 className="w-8 h-8 text-white" />
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">VivekBhai Industries</h1>
+        <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Group</h1>
         <p className="text-zinc-400 text-sm mt-1.5 font-medium tracking-wide uppercase">Factory Management System</p>
       </div>
 
@@ -143,7 +143,7 @@ export default function LoginPage() {
       </div>
 
       <p className="text-center text-zinc-500 text-xs mt-8 font-medium tracking-wide">
-        © {new Date().getFullYear()} VivekBhai Industries. All rights reserved.
+        © {new Date().getFullYear()} Vaghani Group. All rights reserved.
       </p>
     </div>
   );

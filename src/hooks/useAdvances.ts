@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import type { AdvancePayment, Employee } from '@/types';
 import { getMonthlyAttendance } from './useAttendance';
 
@@ -15,15 +16,23 @@ interface AdvanceFilters {
 
 export function useAdvances(filters: AdvanceFilters = {}) {
   const supabase = createClient();
+  const { activeFactoryId, loading: factoryLoading } = useActiveFactory();
   const [advances, setAdvances] = useState<AdvanceWithEmployee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchAdvances = useCallback(async () => {
+    if (factoryLoading) return;
+    if (!activeFactoryId) {
+      setAdvances([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     let query = supabase
       .from('advance_payments')
-      .select('*, employee:employees(*)')
+      .select('*, employee:employees!inner(*)')
+      .eq('employee.factory_id', activeFactoryId)
       .order('payment_date', { ascending: false });
 
     if (filters.employeeId) query = query.eq('employee_id', filters.employeeId);
@@ -34,7 +43,7 @@ export function useAdvances(filters: AdvanceFilters = {}) {
     if (err) setError(err.message);
     else setAdvances((data as AdvanceWithEmployee[]) || []);
     setLoading(false);
-  }, [supabase, filters.employeeId, filters.from, filters.to]);
+  }, [supabase, filters.employeeId, filters.from, filters.to, activeFactoryId, factoryLoading]);
 
   useEffect(() => {
     fetchAdvances();

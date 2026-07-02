@@ -9,7 +9,8 @@ interface WhatsAppMessage {
   };
 }
 
-function buildAttendanceMessage(data: Record<string, string | number>, employeeName: string): string {
+function buildAttendanceMessage(data: Record<string, string | number>, employeeName: string, factoryName?: string): string {
+  const factoryDisplay = factoryName ? `${factoryName} by Vaghani Group` : 'Vaghani Group';
   return `Hello ${employeeName}
 
 Today's Attendance: ${data.todayAttendance}
@@ -19,10 +20,11 @@ Advance Taken: ₹${data.advance}
 Payable Amount: ₹${data.payable}
 
 Thank You.
-— VivekBhai Industries`;
+— ${factoryDisplay}`;
 }
 
-function buildAdvanceMessage(data: Record<string, string | number>, employeeName: string): string {
+function buildAdvanceMessage(data: Record<string, string | number>, employeeName: string, factoryName?: string): string {
+  const factoryDisplay = factoryName ? `${factoryName} by Vaghani Group` : 'Vaghani Group';
   return `Hello ${employeeName}
 
 Advance Payment Recorded ✓
@@ -31,10 +33,11 @@ Date: ${data.date}
 Remaining Payable Salary: ₹${data.payable}
 
 Thank You.
-— VivekBhai Industries`;
+— ${factoryDisplay}`;
 }
 
-function buildSalaryMessage(data: Record<string, string | number>, employeeName: string): string {
+function buildSalaryMessage(data: Record<string, string | number>, employeeName: string, factoryName?: string): string {
+  const factoryDisplay = factoryName ? `${factoryName} by Vaghani Group` : 'Vaghani Group';
   return `Hello ${employeeName}
 
 Your Salary for ${data.month} ${data.year} has been generated.
@@ -45,7 +48,7 @@ Advances Deducted: ₹${data.advances}
 Net Final Salary: ₹${data.netSalary}
 
 Thank You.
-— VivekBhai Industries`;
+— ${factoryDisplay}`;
 }
 
 export async function sendWhatsAppNotification(
@@ -64,13 +67,13 @@ export async function sendWhatsAppNotification(
   let body = '';
   switch (payload.type) {
     case 'attendance':
-      body = buildAttendanceMessage(payload.data, payload.employeeName);
+      body = buildAttendanceMessage(payload.data, payload.employeeName, payload.factoryName);
       break;
     case 'advance':
-      body = buildAdvanceMessage(payload.data, payload.employeeName);
+      body = buildAdvanceMessage(payload.data, payload.employeeName, payload.factoryName);
       break;
     case 'salary':
-      body = buildSalaryMessage(payload.data, payload.employeeName);
+      body = buildSalaryMessage(payload.data, payload.employeeName, payload.factoryName);
       break;
   }
 

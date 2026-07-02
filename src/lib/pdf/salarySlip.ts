@@ -68,7 +68,8 @@ export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
   doc.setTextColor(...white);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text(settings.factory_name || 'VivekBhai Industries', pageWidth / 2, y + 9.5, { align: 'center' });
+  const factoryDisplay = settings.factory_name ? `${settings.factory_name} by Vaghani Group` : 'Vaghani Group';
+  doc.text(factoryDisplay, pageWidth / 2, y + 9.5, { align: 'center' });
   y += headerH;
 
   // ═══════════════════════════════════════════════════════════
@@ -298,7 +299,7 @@ export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(...gray);
-  doc.text(`(${settings.factory_name || 'VivekBhai Industries'})`, rightSigX, y + 10);
+  doc.text(`(${factoryDisplay})`, rightSigX, y + 10);
 
   // ═══════════════════════════════════════════════════════════
   // FOOTER — Date Stamp & Note

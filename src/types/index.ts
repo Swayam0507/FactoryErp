@@ -1,5 +1,5 @@
 // ============================================================
-// All TypeScript types for the Factory ERP System
+// All TypeScript types for the Vaghani Group ERP System
 // ============================================================
 
 export type UserRole = 'super_admin' | 'admin' | 'viewer';
@@ -9,10 +9,12 @@ export interface Admin {
   name: string;
   email: string;
   role: UserRole;
+  factory_id: string | null;
   created_at: string;
 }
 
 export type EmployeeStatus = 'active' | 'inactive';
+export type EmployeeCategory = 'tfo' | 'operator' | 'supervisor' | 'helper';
 
 export interface Employee {
   id: string;
@@ -23,6 +25,9 @@ export interface Employee {
   joining_date: string | null;
   rate_per_attendance: number;
   status: EmployeeStatus;
+  category: EmployeeCategory;
+  machines_handled: number;
+  factory_id: string;
   created_at: string;
 }
 
@@ -66,26 +71,30 @@ export interface SalaryReport {
   employee?: Employee;
 }
 
-export interface FactorySettings {
-  id: number;
+export interface Factory {
+  id: string;
   factory_name: string;
   factory_address: string;
   logo_url: string;
   whatsapp_phone_id: string;
   whatsapp_token: string;
   whatsapp_enabled: boolean;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
 }
+
+export type FactorySettings = Factory;
 
 // Form types
 export interface EmployeeFormData {
-  employee_code: string;
   full_name: string;
   mobile_number: string;
   address: string;
   joining_date: string;
   rate_per_attendance: number;
   status: EmployeeStatus;
+  category: EmployeeCategory;
+  machines_handled: number;
 }
 
 export interface AttendanceFormData {
@@ -134,6 +143,8 @@ export interface WhatsAppPayload {
   employeeName: string;
   mobileNumber: string;
   data: Record<string, string | number>;
+  factoryId?: string;
+  factoryName?: string;
 }
 
 // Pagination
