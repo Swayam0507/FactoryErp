@@ -38,7 +38,7 @@ interface SalarySlipData {
   doc?: jsPDF;
 }
 
-export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
+export async function generateSalarySlipPDF(data: SalarySlipData): Promise<jsPDF> {
   const { report, employee, settings } = data;
   const doc = data.doc || new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
@@ -66,16 +66,32 @@ export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
   doc.setDrawColor(...black);
   doc.rect(m, y, tableW, headerH, 'S');
 
-  // Draw Logo (White circle with 'V' inside)
+  // Load and Draw Logo (logo.png)
   const logoRadius = 5;
   const logoX = m + 15;
   const logoY = y + (headerH / 2);
-  doc.setFillColor(...white);
-  doc.circle(logoX, logoY, logoRadius, 'F');
-  doc.setTextColor(...darkBlue);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('VG', logoX, logoY + 1.5, { align: 'center' });
+  
+  try {
+    const res = await fetch('/logo.png');
+    if (res.ok) {
+      const blob = await res.blob();
+      const base64 = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(blob);
+      });
+      // Draw image instead of text
+      doc.addImage(base64, 'PNG', logoX - logoRadius - 1, logoY - logoRadius - 1, (logoRadius * 2) + 2, (logoRadius * 2) + 2);
+    }
+  } catch (err) {
+    // Fallback to text logo
+    doc.setFillColor(...white);
+    doc.circle(logoX, logoY, logoRadius, 'F');
+    doc.setTextColor(...darkBlue);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text('VG', logoX, logoY + 1.5, { align: 'center' });
+  }
 
   // Draw Text
   doc.setTextColor(...white);
@@ -354,14 +370,14 @@ export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
   return doc;
 }
 
-export function downloadSalarySlip(data: SalarySlipData) {
-  const doc = generateSalarySlipPDF(data);
+export async function downloadSalarySlip(data: SalarySlipData) {
+  const doc = await generateSalarySlipPDF(data);
   const { employee, report } = data;
   const filename = `Salary_Slip_${employee.employee_code}_${report.year}_${String(report.month).padStart(2, '0')}.pdf`;
   doc.save(filename);
 }
 
-export function generateBulkSalarySlips(
+export async function generateBulkSalarySlips(
   reports: (SalaryReport & { employee: Employee })[],
   settings: FactorySettings
 ) {
@@ -370,13 +386,14 @@ export function generateBulkSalarySlips(
   // Generate a single multi-page PDF document
   const mainDoc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-  reports.forEach((report, index) => {
+  for (let index = 0; index < reports.length; index++) {
+    const report = reports[index];
     if (index > 0) {
       mainDoc.addPage();
     }
     // Render this slip directly onto the mainDoc's current page
-    generateSalarySlipPDF({ report, employee: report.employee, settings, doc: mainDoc });
-  });
+    await generateSalarySlipPDF({ report, employee: report.employee, settings, doc: mainDoc });
+  }
 
   const month = reports[0]?.month || 1;
   const year = reports[0]?.year || new Date().getFullYear();

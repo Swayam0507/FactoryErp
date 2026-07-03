@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { Building2, Eye, EyeOff, Lock, Mail, Loader2, KeyRound } from 'lucide-react';
 import { UAParser } from 'ua-parser-js';
+import Image from 'next/image';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -168,8 +169,8 @@ export default function LoginPage() {
     <div className="w-full max-w-md relative z-10">
       {/* Logo Card */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-xl shadow-indigo-500/30 mb-4 ring-1 ring-white/10">
-          <span className="text-white font-bold text-3xl tracking-tight">VG</span>
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white shadow-xl shadow-indigo-500/30 mb-4 overflow-hidden">
+          <Image src="/logo.png" alt="Logo" width={80} height={80} className="w-full h-full object-cover" />
         </div>
         <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Weaver's</h1>
         <p className="text-indigo-300 text-sm mt-1 font-medium tracking-wide italic">by Vaghani Group</p>
