@@ -79,7 +79,10 @@ export async function exportEmployeesToExcel(factoryName: string, employees: Emp
     'Status': e.status,
   }));
 
-  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' } as any);
+  const ws = XLSX.utils.json_to_sheet(data, { 
+    header: ['#', 'Employee Code', 'Full Name', 'Mobile', 'Address', 'Joining Date', 'Rate / Attendance (₹)', 'Status'],
+    origin: 'A3' 
+  } as any);
   ws['!cols'] = [
     { wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 14 },
     { wch: 30 }, { wch: 14 }, { wch: 20 }, { wch: 10 },
@@ -109,7 +112,10 @@ export async function exportAttendanceToExcel(
     'Notes': a.notes || '',
   }));
 
-  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' } as any);
+  const ws = XLSX.utils.json_to_sheet(data, { 
+    header: ['#', 'Employee Code', 'Employee Name', 'Date', 'Attendance Count', 'Marked By', 'Notes'],
+    origin: 'A3' 
+  } as any);
   ws['!cols'] = [{ wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 14 }, { wch: 18 }, { wch: 20 }, { wch: 30 }];
   
   applyStylesAndHeader(ws, XLSX, factoryName, label, 7);
@@ -136,7 +142,10 @@ export async function exportAdvancesToExcel(
     'Reason': a.reason || '',
   }));
 
-  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' } as any);
+  const ws = XLSX.utils.json_to_sheet(data, { 
+    header: ['#', 'Employee Code', 'Employee Name', 'Cash (₹)', 'RTGS (₹)', 'Date', 'Reason'],
+    origin: 'A3' 
+  } as any);
   ws['!cols'] = [{ wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 35 }];
   
   applyStylesAndHeader(ws, XLSX, factoryName, label, 7);
@@ -190,7 +199,10 @@ export async function exportSalaryToExcel(
     'Signature': '',
   });
 
-  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' } as any);
+  const ws = XLSX.utils.json_to_sheet(data, { 
+    header: ['#', 'Employee Code', 'Employee Name', 'Attendance', 'Rate (₹)', 'Gross Salary (₹)', 'Cash Advance (₹)', 'RTGS Advance (₹)', 'Final Salary (₹)', 'Date', 'Signature'],
+    origin: 'A3' 
+  } as any);
   ws['!cols'] = [
     { wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 12 },
     { wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 18 },
