@@ -177,11 +177,11 @@ export async function exportSalaryToExcel(
   const totalFinal = reports.reduce((s, r) => s + r.final_salary, 0);
 
   data.push({
-    '#': undefined as unknown as number,
+    '#': '' as unknown as number,
     'Employee Code': '',
     'Employee Name': 'TOTAL',
-    'Attendance': undefined as unknown as number,
-    'Rate (₹)': undefined as unknown as number,
+    'Attendance': '' as unknown as number,
+    'Rate (₹)': '' as unknown as number,
     'Gross Salary (₹)': totalGross,
     'Cash Advance (₹)': totalCashAdv,
     'RTGS Advance (₹)': totalRtgsAdv,
