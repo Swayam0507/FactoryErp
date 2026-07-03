@@ -37,6 +37,14 @@ function applyStylesAndHeader(ws: any, XLSX: any, factoryName: string, title: st
       };
     }
   }
+
+  // Set Page Setup to fit all columns on one page in landscape
+  ws['!pageSetup'] = { 
+    orientation: 'landscape', 
+    fitToWidth: 1, 
+    fitToHeight: 999 
+  };
+  ws['!fitToPage'] = true;
 }
 
 // ── Employee List Export ──────────────────────────────────────
