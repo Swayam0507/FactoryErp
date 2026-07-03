@@ -25,20 +25,38 @@ function applyStylesAndHeader(ws: any, XLSX: any, factoryName: string, title: st
   if (!ws['!merges']) ws['!merges'] = [];
   ws['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: cols - 1 } });
 
-  // Style the header row (which is at row 3 because data starts at A3, meaning index 2)
+  // Style all data rows (starting at Row 3, index 2) with borders and alignment
   if (ws['!ref']) {
     const range = XLSX.utils.decode_range(ws['!ref'] as string);
-    for (let C = range.s.c; C <= range.e.c; ++C) {
-      const address = XLSX.utils.encode_cell({ r: 2, c: C }); // Row 3 is index 2
-      if (!ws[address]) continue;
-      ws[address].s = {
-        fill: { fgColor: { rgb: "FFFF00" } }, // Yellow background
-        font: { bold: true },
-      };
+    for (let R = 2; R <= range.e.r; ++R) {
+      for (let C = range.s.c; C <= range.e.c; ++C) {
+        const address = XLSX.utils.encode_cell({ r: R, c: C });
+        if (!ws[address]) continue;
+        
+        ws[address].s = ws[address].s || {};
+        
+        // Add borders to every cell
+        ws[address].s.border = {
+          top: { style: "thin", color: { auto: 1 } },
+          bottom: { style: "thin", color: { auto: 1 } },
+          left: { style: "thin", color: { auto: 1 } },
+          right: { style: "thin", color: { auto: 1 } }
+        };
+        
+        // Center align all details
+        ws[address].s.alignment = { horizontal: "center", vertical: "center" };
+        
+        // Special styling for the header row
+        if (R === 2) {
+          ws[address].s.fill = { fgColor: { rgb: "FFFF00" } }; // Yellow background
+          ws[address].s.font = { bold: true };
+        }
+      }
     }
   }
 
-  // Set Page Setup to fit all columns on one page in landscape
+  // Set Page Setup to fit all columns on one page in landscape with narrow margins
+  ws['!margins'] = { left: 0.2, right: 0.2, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 };
   ws['!pageSetup'] = { 
     orientation: 'landscape', 
     fitToWidth: 1, 
