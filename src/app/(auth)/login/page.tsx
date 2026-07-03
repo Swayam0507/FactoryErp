@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { Building2, Eye, EyeOff, Lock, Mail, Loader2, KeyRound } from 'lucide-react';
+import { UAParser } from 'ua-parser-js';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,6 +39,7 @@ export default function LoginPage() {
 
       // Check device authorization BEFORE sending OTP
       const deviceIds: string[] = data.user?.user_metadata?.device_ids || [];
+      const deviceInfo: any[] = data.user?.user_metadata?.device_info || [];
       
       let currentDeviceId = localStorage.getItem('deviceId');
       if (!currentDeviceId) {
@@ -45,8 +47,10 @@ export default function LoginPage() {
         localStorage.setItem('deviceId', currentDeviceId);
       }
 
+      const isAuthorized = deviceIds.includes(currentDeviceId) || deviceInfo.some(d => d.id === currentDeviceId);
+
       // If device is already authorized, just log them in immediately without OTP!
-      if (deviceIds.includes(currentDeviceId)) {
+      if (isAuthorized) {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password
@@ -60,7 +64,8 @@ export default function LoginPage() {
       }
 
       // If it's a new device, check if they already have 2 devices
-      if (deviceIds.length >= 2) {
+      const totalDevices = new Set([...deviceIds, ...deviceInfo.map(d => d.id)]).size;
+      if (totalDevices >= 2) {
         throw new Error('Device limit reached. Please ask a Super Admin to reset your devices.');
       }
 
@@ -109,11 +114,25 @@ export default function LoginPage() {
       }
 
       let deviceIds: string[] = user.user_metadata?.device_ids || [];
+      let deviceInfo: any[] = user.user_metadata?.device_info || [];
 
-      if (!deviceIds.includes(currentDeviceId)) {
-        const newDeviceIds = [...deviceIds, currentDeviceId];
+      const isAuthorized = deviceIds.includes(currentDeviceId) || deviceInfo.some(d => d.id === currentDeviceId);
+
+      if (!isAuthorized) {
+        const parser = new UAParser(window.navigator.userAgent);
+        const result = parser.getResult();
+        const browser = result.browser.name || 'Unknown Browser';
+        const os = result.os.name || 'Unknown OS';
+        const deviceName = `${browser} on ${os}`;
+
+        const newDeviceInfo = [...deviceInfo, { 
+           id: currentDeviceId, 
+           name: deviceName, 
+           timestamp: new Date().toISOString() 
+        }];
+
         const { error: updateError } = await supabase.auth.updateUser({
-          data: { device_ids: newDeviceIds }
+          data: { device_info: newDeviceInfo }
         });
         
         if (updateError) throw updateError;
@@ -236,8 +255,8 @@ export default function LoginPage() {
                   onChange={(e) => setOtp(e.target.value)}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner font-mono tracking-widest"
-                  placeholder="12345678"
-                  maxLength={8}
+                  placeholder="123456"
+                  maxLength={6}
                 />
               </div>
             </div>

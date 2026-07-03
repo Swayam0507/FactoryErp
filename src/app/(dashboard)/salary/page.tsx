@@ -171,7 +171,7 @@ export default function SalaryPage() {
           {hasLoaded && reports.length > 0 && (
             <>
               <button
-                onClick={() => exportSalaryToExcel(reports as (SalaryReport & { employee: Employee })[], month, year)}
+                onClick={() => exportSalaryToExcel(activeFactory?.factory_name || 'Vaghani Group', reports as (SalaryReport & { employee: Employee })[], month, year)}
                 className="flex items-center gap-2 px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition"
               >
                 <Download className="w-4 h-4" />

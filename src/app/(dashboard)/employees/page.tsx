@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useEmployees } from '@/hooks/useEmployees';
 import { useAuth } from '@/hooks/useAuth';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { formatDate, formatCurrency } from '@/lib/utils';
 import {
   Plus, Search, Filter, Download, Pencil, Trash2,
@@ -25,6 +26,7 @@ const CATEGORY_BADGE: Record<string, { bg: string; text: string; label: string }
 export default function EmployeesPage() {
   const { employees, loading, deleteEmployee, updateEmployee } = useEmployees(true);
   const { canWrite, isSuperAdmin } = useAuth();
+  const { activeFactory } = useActiveFactory();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -82,7 +84,7 @@ export default function EmployeesPage() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => exportEmployeesToExcel(filtered)}
+            onClick={() => exportEmployeesToExcel(activeFactory?.factory_name || 'Vaghani Group', filtered)}
             className="flex items-center gap-2 px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition"
           >
             <Download className="w-4 h-4" />

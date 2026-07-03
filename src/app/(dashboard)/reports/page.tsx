@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useEmployees } from '@/hooks/useEmployees';
 import { formatDate, formatCurrency, MONTHS, getYearOptions, getCurrentMonthYear, getMonthRange } from '@/lib/utils';
 import { exportAttendanceToExcel, exportAdvancesToExcel, exportSalaryToExcel, exportEmployeesToExcel } from '@/lib/excel/exporters';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { Download, FileSpreadsheet, Users, CalendarCheck, Wallet, BarChart3, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Employee, Attendance, AdvancePayment, SalaryReport } from '@/types';
@@ -13,6 +14,7 @@ export default function ReportsPage() {
   const supabase = createClient();
   const { employees } = useEmployees(true);
   const { month: curMonth, year: curYear } = getCurrentMonthYear();
+  const { activeFactory } = useActiveFactory();
 
   const [reportType, setReportType] = useState<'attendance' | 'advance' | 'salary' | 'employee'>('salary');
   const [month, setMonth] = useState(curMonth);
@@ -70,10 +72,11 @@ export default function ReportsPage() {
 
   const handleExport = () => {
     if (!loaded || data.length === 0) { toast.error('Load the report first'); return; }
-    if (reportType === 'employee') exportEmployeesToExcel(data as Employee[]);
-    else if (reportType === 'attendance') exportAttendanceToExcel(data as (Attendance & { employee: Employee })[], `Attendance_${dateFrom}_${dateTo}`);
-    else if (reportType === 'advance') exportAdvancesToExcel(data as (AdvancePayment & { employee: Employee })[], `Advances_${dateFrom}_${dateTo}`);
-    else if (reportType === 'salary') exportSalaryToExcel(data as (SalaryReport & { employee: Employee })[], month, year);
+    const fname = activeFactory?.factory_name || 'Vaghani Group';
+    if (reportType === 'employee') exportEmployeesToExcel(fname, data as Employee[]);
+    else if (reportType === 'attendance') exportAttendanceToExcel(fname, data as (Attendance & { employee: Employee })[], `Attendance_${dateFrom}_${dateTo}`);
+    else if (reportType === 'advance') exportAdvancesToExcel(fname, data as (AdvancePayment & { employee: Employee })[], `Advances_${dateFrom}_${dateTo}`);
+    else if (reportType === 'salary') exportSalaryToExcel(fname, data as (SalaryReport & { employee: Employee })[], month, year);
     toast.success('Export started!');
   };
 

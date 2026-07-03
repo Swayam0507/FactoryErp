@@ -2,16 +2,43 @@ import type { Employee, Attendance, AdvancePayment, SalaryReport } from '@/types
 import { formatDate, formatCurrency, formatMonthYear } from '@/lib/utils';
 
 async function getXLSX() {
-  return await import('xlsx');
+  return await import('xlsx-js-style');
 }
 
-async function downloadWorkbook(wb: import('xlsx').WorkBook, filename: string) {
+async function downloadWorkbook(wb: any, filename: string) {
   const XLSX = await getXLSX();
   XLSX.writeFile(wb, filename);
 }
 
+function applyStylesAndHeader(ws: any, XLSX: any, factoryName: string, title: string, cols: number) {
+  // Add Factory Name at the top
+  XLSX.utils.sheet_add_aoa(ws, [[`${factoryName} - ${title}`]], { origin: 'A1' });
+  
+  // Style the main title
+  if (ws['A1']) {
+    ws['A1'].s = {
+      font: { bold: true, sz: 14, color: { rgb: "4F46E5" } },
+    };
+  }
+
+  // Merge title cells
+  if (!ws['!merges']) ws['!merges'] = [];
+  ws['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: cols - 1 } });
+
+  // Style the header row (which is at row 3 because data starts at A3, meaning index 2)
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let C = range.s.c; C <= range.e.c; ++C) {
+    const address = XLSX.utils.encode_cell({ r: 2, c: C }); // Row 3 is index 2
+    if (!ws[address]) continue;
+    ws[address].s = {
+      fill: { fgColor: { rgb: "FFFF00" } }, // Yellow background
+      font: { bold: true },
+    };
+  }
+}
+
 // ── Employee List Export ──────────────────────────────────────
-export async function exportEmployeesToExcel(employees: Employee[]) {
+export async function exportEmployeesToExcel(factoryName: string, employees: Employee[]) {
   const XLSX = await getXLSX();
   const data = employees.map((e, idx) => ({
     '#': idx + 1,
@@ -24,11 +51,14 @@ export async function exportEmployeesToExcel(employees: Employee[]) {
     'Status': e.status,
   }));
 
-  const ws = XLSX.utils.json_to_sheet(data);
+  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' });
   ws['!cols'] = [
     { wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 14 },
     { wch: 30 }, { wch: 14 }, { wch: 20 }, { wch: 10 },
   ];
+  
+  applyStylesAndHeader(ws, XLSX, factoryName, 'Employee List', 8);
+
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Employees');
   downloadWorkbook(wb, 'employees.xlsx');
@@ -36,6 +66,7 @@ export async function exportEmployeesToExcel(employees: Employee[]) {
 
 // ── Attendance Report Export ──────────────────────────────────
 export async function exportAttendanceToExcel(
+  factoryName: string,
   records: (Attendance & { employee: Employee; marked_by?: { name: string; role: string } | null })[],
   label = 'Attendance Report'
 ) {
@@ -50,8 +81,11 @@ export async function exportAttendanceToExcel(
     'Notes': a.notes || '',
   }));
 
-  const ws = XLSX.utils.json_to_sheet(data);
+  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' });
   ws['!cols'] = [{ wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 14 }, { wch: 18 }, { wch: 20 }, { wch: 30 }];
+  
+  applyStylesAndHeader(ws, XLSX, factoryName, label, 7);
+
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
   downloadWorkbook(wb, `${label.replace(/ /g, '_')}.xlsx`);
@@ -59,6 +93,7 @@ export async function exportAttendanceToExcel(
 
 // ── Advance Report Export ─────────────────────────────────────
 export async function exportAdvancesToExcel(
+  factoryName: string,
   advances: (AdvancePayment & { employee: Employee })[],
   label = 'Advance Report'
 ) {
@@ -73,8 +108,11 @@ export async function exportAdvancesToExcel(
     'Reason': a.reason || '',
   }));
 
-  const ws = XLSX.utils.json_to_sheet(data);
+  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' });
   ws['!cols'] = [{ wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 35 }];
+  
+  applyStylesAndHeader(ws, XLSX, factoryName, label, 7);
+
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Advances');
   downloadWorkbook(wb, `${label.replace(/ /g, '_')}.xlsx`);
@@ -82,6 +120,7 @@ export async function exportAdvancesToExcel(
 
 // ── Salary Report Export ──────────────────────────────────────
 export async function exportSalaryToExcel(
+  factoryName: string,
   reports: (SalaryReport & { employee: Employee })[],
   month: number,
   year: number
@@ -123,12 +162,26 @@ export async function exportSalaryToExcel(
     'Signature': '',
   });
 
-  const ws = XLSX.utils.json_to_sheet(data);
+  const ws = XLSX.utils.json_to_sheet(data, { origin: 'A3' });
   ws['!cols'] = [
     { wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 12 },
     { wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 18 },
     { wch: 15 }, { wch: 20 },
   ];
+  
+  applyStylesAndHeader(ws, XLSX, factoryName, `Salary Report - ${label}`, 11);
+
+  // Style the total row (last row)
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  const lastRow = range.e.r;
+  for (let C = range.s.c; C <= range.e.c; ++C) {
+    const address = XLSX.utils.encode_cell({ r: lastRow, c: C });
+    if (!ws[address]) continue;
+    ws[address].s = ws[address].s || {};
+    ws[address].s.font = { bold: true };
+    ws[address].s.fill = { fgColor: { rgb: "F3F4F6" } }; // Light gray for total
+  }
+
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, label);
   downloadWorkbook(wb, `Salary_${label.replace(/ /g, '_')}.xlsx`);

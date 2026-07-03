@@ -6,6 +6,7 @@ import { useAttendance } from '@/hooks/useAttendance';
 import { useEmployees } from '@/hooks/useEmployees';
 import { useAuth } from '@/hooks/useAuth';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
+import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { createClient } from '@/lib/supabase/client';
 import { formatDate, todayStr, getMonthRange, getCurrentMonthYear } from '@/lib/utils';
 import {
@@ -41,6 +42,7 @@ export default function AttendancePage() {
 
   const { employees } = useEmployees(false);
   const { canWrite, isSuperAdmin } = useAuth();
+  const { activeFactory } = useActiveFactory();
   const { sendNotification } = useWhatsApp();
 
   const filtered = useMemo(() => {
@@ -108,7 +110,7 @@ export default function AttendancePage() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => exportAttendanceToExcel(records as (Attendance & { employee: Employee })[], `Attendance_${dateFrom}_${dateTo}`)}
+            onClick={() => exportAttendanceToExcel(activeFactory?.factory_name || 'Vaghani Group', records as (Attendance & { employee: Employee })[], `Attendance_${dateFrom}_${dateTo}`)}
             className="flex items-center gap-2 px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition"
           >
             <Download className="w-4 h-4" />

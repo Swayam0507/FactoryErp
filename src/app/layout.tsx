@@ -13,6 +13,15 @@ export const metadata: Metadata = {
     'Production-ready factory attendance, salary, and employee management system.',
   keywords: 'Vaghani Group, ERP, attendance management, salary management, employee management',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png?v=2', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
+    ],
+  },
 };
 
 export const viewport = {
