@@ -43,8 +43,8 @@ function applyStylesAndHeader(ws: any, XLSX: any, factoryName: string, title: st
           right: { style: "thin", color: { auto: 1 } }
         };
         
-        // Center align all details
-        ws[address].s.alignment = { horizontal: "center", vertical: "center" };
+        // Center align all details and enable text wrapping for narrow columns
+        ws[address].s.alignment = { horizontal: "center", vertical: "center", wrapText: true };
         
         // Special styling for the header row
         if (R === 2) {
@@ -205,16 +205,16 @@ export async function exportSalaryToExcel(
   } as any);
   ws['!cols'] = [
     { wch: 3 },  // #
-    { wch: 12 }, // Code
-    { wch: 18 }, // Name
-    { wch: 10 }, // Attendance
-    { wch: 9 }, // Rate
-    { wch: 13 }, // Gross
-    { wch: 13 }, // Cash Adv
-    { wch: 14 }, // RTGS Adv
-    { wch: 13 }, // Final
-    { wch: 10 }, // Date
-    { wch: 14 }, // Signature
+    { wch: 11 }, // Code
+    { wch: 13 }, // Name
+    { wch: 8 },  // Attendance
+    { wch: 7 },  // Rate
+    { wch: 11 }, // Gross
+    { wch: 11 }, // Cash Adv
+    { wch: 11 }, // RTGS Adv
+    { wch: 11 }, // Final
+    { wch: 8 },  // Date
+    { wch: 10 }, // Signature
   ];
   
   applyStylesAndHeader(ws, XLSX, factoryName, `Salary Report - ${label}`, 11);
