@@ -73,9 +73,12 @@ const navItems = [
   },
 ];
 
+  import { useActiveFactory } from '@/hooks/useActiveFactory';
+
 export function Sidebar({ onClose }: SidebarProps) {
   const pathname = usePathname();
   const { admin, role, signOut } = useAuth();
+  const { activeFactory } = useActiveFactory();
 
   const filteredNav = navItems.filter(
     (item) => role && item.roles.includes(role)
@@ -86,11 +89,14 @@ export function Sidebar({ onClose }: SidebarProps) {
       {/* Logo */}
       <div className="flex items-center justify-between px-5 py-5 border-b border-white/5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/30">
-            <Building2 className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/30 ring-1 ring-white/10">
+            <span className="text-white font-bold text-lg tracking-tight">VG</span>
           </div>
-          <div>
-            <p className="text-white font-bold text-base leading-tight tracking-wide">Vaghani Group</p>
+          <div className="flex flex-col justify-center">
+            <p className="text-white font-bold text-base leading-tight tracking-wide truncate max-w-[140px]">
+              {activeFactory?.factory_name || "Vaghani Weaver's"}
+            </p>
+            <p className="text-indigo-200 text-xs italic mt-0.5 font-medium opacity-90">by Vaghani Group</p>
           </div>
         </div>
         {onClose && (

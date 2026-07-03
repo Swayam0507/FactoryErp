@@ -32,7 +32,7 @@ export default function LoginPage() {
       });
 
       const data = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(data.error || 'Invalid credentials');
       }
@@ -40,7 +40,7 @@ export default function LoginPage() {
       // Check device authorization BEFORE sending OTP
       const deviceIds: string[] = data.user?.user_metadata?.device_ids || [];
       const deviceInfo: any[] = data.user?.user_metadata?.device_info || [];
-      
+
       let currentDeviceId = localStorage.getItem('deviceId');
       if (!currentDeviceId) {
         currentDeviceId = crypto.randomUUID();
@@ -56,7 +56,7 @@ export default function LoginPage() {
           password
         });
         if (signInError) throw signInError;
-        
+
         toast.success('Welcome back!');
         router.push('/');
         router.refresh();
@@ -70,7 +70,7 @@ export default function LoginPage() {
       }
 
       // Only send OTP for unauthorized/new devices
-      const { error: otpError } = await supabase.auth.signInWithOtp({ 
+      const { error: otpError } = await supabase.auth.signInWithOtp({
         email,
         options: {
           shouldCreateUser: false
@@ -125,19 +125,19 @@ export default function LoginPage() {
         const os = result.os.name || 'Unknown OS';
         const deviceName = `${browser} on ${os}`;
 
-        const newDeviceInfo = [...deviceInfo, { 
-           id: currentDeviceId, 
-           name: deviceName, 
-           timestamp: new Date().toISOString() 
+        const newDeviceInfo = [...deviceInfo, {
+          id: currentDeviceId,
+          name: deviceName,
+          timestamp: new Date().toISOString()
         }];
 
         const { error: updateError } = await supabase.auth.updateUser({
           data: { device_info: newDeviceInfo }
         });
-        
+
         if (updateError) throw updateError;
       }
-      
+
       toast.success('Welcome! New device registered.');
       router.push('/');
       router.refresh();
@@ -169,10 +169,10 @@ export default function LoginPage() {
       {/* Logo Card */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-xl shadow-indigo-500/30 mb-4 ring-1 ring-white/10">
-          <Building2 className="w-8 h-8 text-white" />
+          <span className="text-white font-bold text-3xl tracking-tight">VG</span>
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Group</h1>
-        <p className="text-zinc-400 text-sm mt-1.5 font-medium tracking-wide uppercase">Factory Management System</p>
+        <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Weaver's</h1>
+        <p className="text-indigo-300 text-sm mt-1 font-medium tracking-wide italic">by Vaghani Group</p>
       </div>
 
       {/* Login Card */}
@@ -184,8 +184,8 @@ export default function LoginPage() {
           {resetMode
             ? 'Enter your email to receive a reset link.'
             : step === 'otp'
-            ? 'Enter the 6-digit code sent to your email.'
-            : 'Enter your credentials to access the dashboard.'}
+              ? 'Enter the 8-digit code sent to your email.'
+              : 'Enter your credentials to access the dashboard.'}
         </p>
 
         <form onSubmit={resetMode ? handleReset : step === 'otp' ? handleVerifyOtp : handleLogin} className="space-y-5">
