@@ -204,9 +204,17 @@ export async function exportSalaryToExcel(
     origin: 'A3' 
   } as any);
   ws['!cols'] = [
-    { wch: 4 }, { wch: 14 }, { wch: 25 }, { wch: 12 },
-    { wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 18 },
-    { wch: 15 }, { wch: 20 },
+    { wch: 3 },  // #
+    { wch: 12 }, // Code
+    { wch: 18 }, // Name
+    { wch: 10 }, // Attendance
+    { wch: 9 }, // Rate
+    { wch: 13 }, // Gross
+    { wch: 13 }, // Cash Adv
+    { wch: 14 }, // RTGS Adv
+    { wch: 13 }, // Final
+    { wch: 10 }, // Date
+    { wch: 14 }, // Signature
   ];
   
   applyStylesAndHeader(ws, XLSX, factoryName, `Salary Report - ${label}`, 11);
