@@ -25,8 +25,15 @@ export async function POST(request: NextRequest) {
     { auth: { autoRefreshToken: false, persistSession: false } }
   );
 
+  const { data: { user: targetUser } } = await adminClient.auth.admin.getUserById(userId);
+  if (!targetUser) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+
   const { error: updateErr } = await adminClient.auth.admin.updateUserById(userId, {
-    user_metadata: { device_ids: [] }
+    user_metadata: { 
+      ...targetUser.user_metadata,
+      device_ids: [],
+      device_info: []
+    }
   });
 
   if (updateErr) {
