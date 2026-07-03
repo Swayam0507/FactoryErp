@@ -236,8 +236,8 @@ export default function LoginPage() {
                   onChange={(e) => setOtp(e.target.value)}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner font-mono tracking-widest"
-                  placeholder="123456"
-                  maxLength={6}
+                  placeholder="12345678"
+                  maxLength={8}
                 />
               </div>
             </div>
