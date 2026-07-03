@@ -60,16 +60,41 @@ export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
   // ═══════════════════════════════════════════════════════════
   // ROW 1: COMPANY NAME (full width, bordered, centered)
   // ═══════════════════════════════════════════════════════════
-  const headerH = 14;
+  const headerH = 18;
   doc.setFillColor(...darkBlue);
   doc.rect(m, y, tableW, headerH, 'F');
   doc.setDrawColor(...black);
   doc.rect(m, y, tableW, headerH, 'S');
-  doc.setTextColor(...white);
+
+  // Draw Logo (White circle with 'V' inside)
+  const logoRadius = 5;
+  const logoX = m + 15;
+  const logoY = y + (headerH / 2);
+  doc.setFillColor(...white);
+  doc.circle(logoX, logoY, logoRadius, 'F');
+  doc.setTextColor(...darkBlue);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
-  const factoryDisplay = settings.factory_name ? `${settings.factory_name} by Vaghani Group` : 'Vaghani Group';
-  doc.text(factoryDisplay, pageWidth / 2, y + 9.5, { align: 'center' });
+  doc.setFontSize(12);
+  doc.text('VG', logoX, logoY + 1.5, { align: 'center' });
+
+  // Draw Text
+  doc.setTextColor(...white);
+  
+  if (settings.factory_name) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text(settings.factory_name, pageWidth / 2, y + 8, { align: 'center' });
+    
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9);
+    doc.setTextColor(200, 210, 255);
+    doc.text('by Vaghani Group', pageWidth / 2, y + 13.5, { align: 'center' });
+  } else {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('Vaghani Group', pageWidth / 2, y + 11, { align: 'center' });
+  }
+
   y += headerH;
 
   // ═══════════════════════════════════════════════════════════
@@ -299,7 +324,7 @@ export function generateSalarySlipPDF(data: SalarySlipData): jsPDF {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(...gray);
-  doc.text(`(${factoryDisplay})`, rightSigX, y + 10);
+  doc.text(`(${settings.factory_name || 'Vaghani Group'})`, rightSigX, y + 10);
 
   // ═══════════════════════════════════════════════════════════
   // FOOTER — Date Stamp & Note
