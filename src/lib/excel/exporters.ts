@@ -26,14 +26,16 @@ function applyStylesAndHeader(ws: any, XLSX: any, factoryName: string, title: st
   ws['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: cols - 1 } });
 
   // Style the header row (which is at row 3 because data starts at A3, meaning index 2)
-  const range = XLSX.utils.decode_range(ws['!ref']);
-  for (let C = range.s.c; C <= range.e.c; ++C) {
-    const address = XLSX.utils.encode_cell({ r: 2, c: C }); // Row 3 is index 2
-    if (!ws[address]) continue;
-    ws[address].s = {
-      fill: { fgColor: { rgb: "FFFF00" } }, // Yellow background
-      font: { bold: true },
-    };
+  if (ws['!ref']) {
+    const range = XLSX.utils.decode_range(ws['!ref'] as string);
+    for (let C = range.s.c; C <= range.e.c; ++C) {
+      const address = XLSX.utils.encode_cell({ r: 2, c: C }); // Row 3 is index 2
+      if (!ws[address]) continue;
+      ws[address].s = {
+        fill: { fgColor: { rgb: "FFFF00" } }, // Yellow background
+        font: { bold: true },
+      };
+    }
   }
 }
 
@@ -172,14 +174,16 @@ export async function exportSalaryToExcel(
   applyStylesAndHeader(ws, XLSX, factoryName, `Salary Report - ${label}`, 11);
 
   // Style the total row (last row)
-  const range = XLSX.utils.decode_range(ws['!ref']);
-  const lastRow = range.e.r;
-  for (let C = range.s.c; C <= range.e.c; ++C) {
-    const address = XLSX.utils.encode_cell({ r: lastRow, c: C });
-    if (!ws[address]) continue;
-    ws[address].s = ws[address].s || {};
-    ws[address].s.font = { bold: true };
-    ws[address].s.fill = { fgColor: { rgb: "F3F4F6" } }; // Light gray for total
+  if (ws['!ref']) {
+    const range = XLSX.utils.decode_range(ws['!ref'] as string);
+    const lastRow = range.e.r;
+    for (let C = range.s.c; C <= range.e.c; ++C) {
+      const address = XLSX.utils.encode_cell({ r: lastRow, c: C });
+      if (!ws[address]) continue;
+      ws[address].s = ws[address].s || {};
+      ws[address].s.font = { bold: true };
+      ws[address].s.fill = { fgColor: { rgb: "F3F4F6" } }; // Light gray for total
+    }
   }
 
   const wb = XLSX.utils.book_new();
