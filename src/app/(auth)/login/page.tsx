@@ -36,7 +36,35 @@ export default function LoginPage() {
         throw new Error(data.error || 'Invalid credentials');
       }
 
-      // Step 2: Send Email OTP
+      // Check device authorization BEFORE sending OTP
+      const deviceIds: string[] = data.user?.user_metadata?.device_ids || [];
+      
+      let currentDeviceId = localStorage.getItem('deviceId');
+      if (!currentDeviceId) {
+        currentDeviceId = crypto.randomUUID();
+        localStorage.setItem('deviceId', currentDeviceId);
+      }
+
+      // If device is already authorized, just log them in immediately without OTP!
+      if (deviceIds.includes(currentDeviceId)) {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (signInError) throw signInError;
+        
+        toast.success('Welcome back!');
+        router.push('/');
+        router.refresh();
+        return;
+      }
+
+      // If it's a new device, check if they already have 2 devices
+      if (deviceIds.length >= 2) {
+        throw new Error('Device limit reached. Please ask a Super Admin to reset your devices.');
+      }
+
+      // Only send OTP for unauthorized/new devices
       const { error: otpError } = await supabase.auth.signInWithOtp({ 
         email,
         options: {
@@ -45,10 +73,11 @@ export default function LoginPage() {
       });
 
       if (otpError) {
-        throw otpError;
+        console.error('OTP Error:', otpError);
+        throw new Error('Failed to send OTP: ' + otpError.message);
       }
 
-      toast.success('OTP sent to your email!');
+      toast.success('New device detected. OTP sent to your email!');
       setStep('otp');
     } catch (err: any) {
       toast.error(err.message);
@@ -72,7 +101,7 @@ export default function LoginPage() {
       if (error) throw error;
       if (!user) throw new Error('No user returned');
 
-      // 2-Device Lock Logic
+      // 2-Device Lock Logic for NEW device
       let currentDeviceId = localStorage.getItem('deviceId');
       if (!currentDeviceId) {
         currentDeviceId = crypto.randomUUID();
@@ -81,29 +110,18 @@ export default function LoginPage() {
 
       let deviceIds: string[] = user.user_metadata?.device_ids || [];
 
-      if (deviceIds.includes(currentDeviceId)) {
-        // Device is already authorized
-        toast.success('Welcome back!');
-        router.push('/');
-        router.refresh();
-      } else if (deviceIds.length < 2) {
-        // Add new device
+      if (!deviceIds.includes(currentDeviceId)) {
         const newDeviceIds = [...deviceIds, currentDeviceId];
         const { error: updateError } = await supabase.auth.updateUser({
           data: { device_ids: newDeviceIds }
         });
         
         if (updateError) throw updateError;
-        
-        toast.success('Welcome! New device registered.');
-        router.push('/');
-        router.refresh();
-      } else {
-        // Device limit reached
-        await supabase.auth.signOut();
-        throw new Error('Device limit reached. Access denied from this device.');
       }
-
+      
+      toast.success('Welcome! New device registered.');
+      router.push('/');
+      router.refresh();
     } catch (err: any) {
       toast.error(err.message);
       // If they failed at OTP or Device limit, let them stay on OTP screen or restart
