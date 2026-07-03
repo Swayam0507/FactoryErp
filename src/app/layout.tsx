@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   description:
     'Production-ready factory attendance, salary, and employee management system.',
   keywords: 'Vaghani Group, ERP, attendance management, salary management, employee management',
+  manifest: '/manifest.json',
+};
+
+export const viewport = {
+  themeColor: '#4f46e5',
 };
 
 export default function RootLayout({
@@ -29,6 +34,17 @@ export default function RootLayout({
           closeButton
           toastOptions={{
             duration: 4000,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                  navigator.serviceWorker.register('/sw.js');
+                });
+              }
+            `,
           }}
         />
       </body>

@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
-import { Building2, Eye, EyeOff, Lock, Mail, Loader2 } from 'lucide-react';
+import { Building2, Eye, EyeOff, Lock, Mail, Loader2, KeyRound } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,24 +12,104 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resetMode, setResetMode] = useState(false);
+  const [step, setStep] = useState<'login' | 'otp'>('login');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    try {
+      // Step 1: Verify Password Securely without setting cookies
+      const res = await fetch('/api/auth/verify-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
 
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success('Welcome back!');
-      router.push('/');
-      router.refresh();
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.error || 'Invalid credentials');
+      }
+
+      // Step 2: Send Email OTP
+      const { error: otpError } = await supabase.auth.signInWithOtp({ 
+        email,
+        options: {
+          shouldCreateUser: false
+        }
+      });
+
+      if (otpError) {
+        throw otpError;
+      }
+
+      toast.success('OTP sent to your email!');
+      setStep('otp');
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      // Verify OTP and create session
+      const { data: { user }, error } = await supabase.auth.verifyOtp({
+        email,
+        token: otp,
+        type: 'email'
+      });
+
+      if (error) throw error;
+      if (!user) throw new Error('No user returned');
+
+      // 2-Device Lock Logic
+      let currentDeviceId = localStorage.getItem('deviceId');
+      if (!currentDeviceId) {
+        currentDeviceId = crypto.randomUUID();
+        localStorage.setItem('deviceId', currentDeviceId);
+      }
+
+      let deviceIds: string[] = user.user_metadata?.device_ids || [];
+
+      if (deviceIds.includes(currentDeviceId)) {
+        // Device is already authorized
+        toast.success('Welcome back!');
+        router.push('/');
+        router.refresh();
+      } else if (deviceIds.length < 2) {
+        // Add new device
+        const newDeviceIds = [...deviceIds, currentDeviceId];
+        const { error: updateError } = await supabase.auth.updateUser({
+          data: { device_ids: newDeviceIds }
+        });
+        
+        if (updateError) throw updateError;
+        
+        toast.success('Welcome! New device registered.');
+        router.push('/');
+        router.refresh();
+      } else {
+        // Device limit reached
+        await supabase.auth.signOut();
+        throw new Error('Device limit reached. Access denied from this device.');
+      }
+
+    } catch (err: any) {
+      toast.error(err.message);
+      // If they failed at OTP or Device limit, let them stay on OTP screen or restart
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleReset = async (e: React.FormEvent) => {
@@ -61,37 +141,41 @@ export default function LoginPage() {
       {/* Login Card */}
       <div className="bg-zinc-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
         <h2 className="text-xl font-bold text-white mb-2 tracking-tight">
-          {resetMode ? 'Reset Password' : 'Sign In'}
+          {resetMode ? 'Reset Password' : step === 'otp' ? 'Enter OTP' : 'Sign In'}
         </h2>
         <p className="text-zinc-400 text-sm mb-8 font-medium">
           {resetMode
             ? 'Enter your email to receive a reset link.'
+            : step === 'otp'
+            ? 'Enter the 6-digit code sent to your email.'
             : 'Enter your credentials to access the dashboard.'}
         </p>
 
-        <form onSubmit={resetMode ? handleReset : handleLogin} className="space-y-5">
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-semibold text-zinc-300 mb-2">
-              Email Address
-            </label>
-            <div className="relative group">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner"
-                placeholder="admin@factory.com"
-              />
+        <form onSubmit={resetMode ? handleReset : step === 'otp' ? handleVerifyOtp : handleLogin} className="space-y-5">
+          {/* Email (Hidden if OTP step) */}
+          {step === 'login' && (
+            <div>
+              <label htmlFor="email" className="block text-sm font-semibold text-zinc-300 mb-2">
+                Email Address
+              </label>
+              <div className="relative group">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner"
+                  placeholder="admin@factory.com"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Password */}
-          {!resetMode && (
+          {/* Password (Hidden if resetMode or OTP step) */}
+          {!resetMode && step === 'login' && (
             <div>
               <label htmlFor="password" className="block text-sm font-semibold text-zinc-300 mb-2">
                 Password
@@ -119,6 +203,28 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* OTP */}
+          {step === 'otp' && (
+            <div>
+              <label htmlFor="otp" className="block text-sm font-semibold text-zinc-300 mb-2">
+                Verification Code
+              </label>
+              <div className="relative group">
+                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
+                <input
+                  id="otp"
+                  type="text"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  required
+                  className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner font-mono tracking-widest"
+                  placeholder="123456"
+                  maxLength={6}
+                />
+              </div>
+            </div>
+          )}
+
           {/* Submit */}
           <button
             type="submit"
@@ -126,19 +232,29 @@ export default function LoginPage() {
             className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-indigo-500/25 disabled:opacity-60 disabled:cursor-not-allowed mt-4 transform hover:-translate-y-0.5 active:translate-y-0"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {resetMode ? 'Send Reset Email' : 'Sign In'}
+            {resetMode ? 'Send Reset Email' : step === 'otp' ? 'Verify Code' : 'Sign In'}
           </button>
         </form>
 
-        {/* Toggle reset mode */}
+        {/* Toggle reset mode / Back to login */}
         <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={() => setResetMode((v) => !v)}
-            className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
-          >
-            {resetMode ? '← Back to Sign In' : 'Forgot password?'}
-          </button>
+          {step === 'otp' ? (
+            <button
+              type="button"
+              onClick={() => { setStep('login'); setOtp(''); }}
+              className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+            >
+              ← Back to Sign In
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setResetMode((v) => !v)}
+              className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+            >
+              {resetMode ? '← Back to Sign In' : 'Forgot password?'}
+            </button>
+          )}
         </div>
       </div>
 

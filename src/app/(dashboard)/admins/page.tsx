@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { toast } from 'sonner';
-import { Plus, Trash2, Loader2, Shield, X } from 'lucide-react';
+import { Plus, Trash2, Loader2, Shield, X, Smartphone } from 'lucide-react';
 import type { Admin, UserRole } from '@/types';
 
 export default function AdminsPage() {
@@ -87,6 +87,23 @@ export default function AdminsPage() {
       toast.error(r.error || 'Failed to delete');
     }
     setDeletingId(null);
+  };
+
+  const handleResetDevices = async (admin: Admin) => {
+    if (!confirm(`Reset device lock for "${admin.name}"? They will need to verify a new device on next login.`)) return;
+    
+    const res = await fetch('/api/admins/reset-devices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: admin.id }),
+    });
+
+    if (res.ok) {
+      toast.success('Device lock reset successfully');
+    } else {
+      const r = await res.json();
+      toast.error(r.error || 'Failed to reset device lock');
+    }
   };
 
   const handleRoleChange = async (admin: Admin, role: UserRole) => {
@@ -185,13 +202,20 @@ export default function AdminsPage() {
                     </select>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center justify-end">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => handleResetDevices(admin)}
+                        title="Reset Device Lock"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
+                      >
+                        <Smartphone className="w-4 h-4" />
+                      </button>
                       <button
                         onClick={() => handleDelete(admin)}
                         disabled={admin.id === user?.id || deletingId === admin.id}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-40"
                       >
-                        {deletingId === admin.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                        {deletingId === admin.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                       </button>
                     </div>
                   </td>
