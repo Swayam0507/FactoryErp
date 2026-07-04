@@ -59,6 +59,7 @@ function applyStylesAndHeader(ws: any, XLSX: any, factoryName: string, title: st
   ws['!margins'] = { left: 0.2, right: 0.2, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 };
   ws['!pageSetup'] = { 
     orientation: 'landscape', 
+    paperSize: 9, // 9 = A4 paper
     fitToWidth: 1, 
     fitToHeight: 999 
   };
@@ -204,17 +205,17 @@ export async function exportSalaryToExcel(
     origin: 'A3' 
   } as any);
   ws['!cols'] = [
-    { wch: 3 },  // #
-    { wch: 11 }, // Code
-    { wch: 13 }, // Name
-    { wch: 8 },  // Attendance
-    { wch: 7 },  // Rate
-    { wch: 11 }, // Gross
-    { wch: 11 }, // Cash Adv
-    { wch: 11 }, // RTGS Adv
-    { wch: 11 }, // Final
-    { wch: 8 },  // Date
-    { wch: 10 }, // Signature
+    { wch: 4 },  // #
+    { wch: 15 }, // Code
+    { wch: 25 }, // Name
+    { wch: 10 }, // Attendance
+    { wch: 10 }, // Rate
+    { wch: 14 }, // Gross
+    { wch: 14 }, // Cash Adv
+    { wch: 14 }, // RTGS Adv
+    { wch: 14 }, // Final
+    { wch: 14 }, // Date
+    { wch: 18 }, // Signature
   ];
   
   applyStylesAndHeader(ws, XLSX, factoryName, `Salary Report - ${label}`, 11);
