@@ -172,8 +172,7 @@ export default function LoginPage() {
         <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white shadow-xl shadow-indigo-500/30 mb-4 overflow-hidden">
           <Image src="/logo.png" alt="Logo" width={80} height={80} className="w-full h-full object-cover" />
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Weaver's</h1>
-        <p className="text-indigo-300 text-sm mt-1 font-medium tracking-wide italic">by Vaghani Group</p>
+        <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Group</h1>
       </div>
 
       {/* Login Card */}
