@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Login — Vaghani Group ERP',
+  title: 'Login | Vaghani ERP',
   description: 'Sign in to access the Vaghani Group ERP system.',
 };
 

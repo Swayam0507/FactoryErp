@@ -8,7 +8,7 @@ const font = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' });
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Vaghani Group — ERP',
+  title: 'Vaghani ERP',
   description:
     'Production-ready factory attendance, salary, and employee management system.',
   keywords: 'Vaghani Group, ERP, attendance management, salary management, employee management',
