@@ -169,18 +169,18 @@ export default function LoginPage() {
     <div className="w-full max-w-md relative z-10">
       {/* Logo Card */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white shadow-xl shadow-indigo-500/30 mb-4 overflow-hidden">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white shadow-xl shadow-indigo-500/20 mb-4 overflow-hidden border border-zinc-100">
           <Image src="/logo.png" alt="Logo" width={80} height={80} className="w-full h-full object-cover" />
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">Vaghani Group</h1>
+        <h1 className="text-3xl font-bold text-zinc-900 tracking-tight">Vaghani Group</h1>
       </div>
 
       {/* Login Card */}
-      <div className="bg-zinc-900/60 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
-        <h2 className="text-xl font-bold text-white mb-2 tracking-tight">
+      <div className="bg-white border border-zinc-200 rounded-3xl p-8 shadow-xl">
+        <h2 className="text-xl font-bold text-zinc-900 mb-2 tracking-tight">
           {resetMode ? 'Reset Password' : step === 'otp' ? 'Enter OTP' : 'Sign In'}
         </h2>
-        <p className="text-zinc-400 text-sm mb-8 font-medium">
+        <p className="text-zinc-500 text-sm mb-8 font-medium">
           {resetMode
             ? 'Enter your email to receive a reset link.'
             : step === 'otp'
@@ -192,11 +192,11 @@ export default function LoginPage() {
           {/* Email (Hidden if OTP step) */}
           {step === 'login' && (
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label htmlFor="email" className="block text-sm font-semibold text-zinc-700 mb-2">
                 Email Address
               </label>
               <div className="relative group">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within:text-indigo-500 transition-colors" />
                 <input
                   id="email"
                   type="email"
@@ -204,7 +204,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner"
+                  className="w-full pl-10 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-sm shadow-sm"
                   placeholder="admin@factory.com"
                 />
               </div>
@@ -214,11 +214,11 @@ export default function LoginPage() {
           {/* Password (Hidden if resetMode or OTP step) */}
           {!resetMode && step === 'login' && (
             <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label htmlFor="password" className="block text-sm font-semibold text-zinc-700 mb-2">
                 Password
               </label>
               <div className="relative group">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within:text-indigo-500 transition-colors" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -226,13 +226,13 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full pl-10 pr-10 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner"
+                  className="w-full pl-10 pr-10 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-sm shadow-sm"
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white transition-colors"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -243,18 +243,18 @@ export default function LoginPage() {
           {/* OTP */}
           {step === 'otp' && (
             <div>
-              <label htmlFor="otp" className="block text-sm font-semibold text-zinc-300 mb-2">
+              <label htmlFor="otp" className="block text-sm font-semibold text-zinc-700 mb-2">
                 Verification Code
               </label>
               <div className="relative group">
-                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 group-focus-within:text-indigo-400 transition-colors" />
+                <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within:text-indigo-500 transition-colors" />
                 <input
                   id="otp"
                   type="text"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-zinc-950/50 border border-white/10 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all text-sm shadow-inner font-mono tracking-widest"
+                  className="w-full pl-10 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-sm shadow-sm font-mono tracking-widest"
                   placeholder="12345678"
                   maxLength={8}
                 />
@@ -266,7 +266,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-indigo-500/25 disabled:opacity-60 disabled:cursor-not-allowed mt-4 transform hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all duration-300 shadow-md disabled:opacity-60 disabled:cursor-not-allowed mt-4 transform hover:-translate-y-0.5 active:translate-y-0"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {resetMode ? 'Send Reset Email' : step === 'otp' ? 'Verify Code' : 'Sign In'}
@@ -279,7 +279,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setStep('login'); setOtp(''); }}
-              className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+              className="text-sm text-indigo-600 hover:text-indigo-700 font-medium transition-colors"
             >
               ← Back to Sign In
             </button>
@@ -287,7 +287,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setResetMode((v) => !v)}
-              className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+              className="text-sm text-indigo-600 hover:text-indigo-700 font-medium transition-colors"
             >
               {resetMode ? '← Back to Sign In' : 'Forgot password?'}
             </button>
