@@ -103,23 +103,23 @@ export default function AdvancesPage() {
             {advances.length} records · Total: {formatCurrency(totalAmount)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => exportAdvancesToExcel(activeFactory?.factory_name || 'Vaghani Group', filtered as (AdvancePayment & { employee: Employee })[], `Advances_${dateFrom}_${dateTo}`)}
-            className="flex items-center gap-2 px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
+        <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0">
           {canWrite && (
             <button
               onClick={() => { setEditRecord(null); setShowForm(true); }}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition shadow-sm"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition shadow-sm order-1 sm:order-2"
             >
               <Plus className="w-4 h-4" />
               Add Advance
             </button>
           )}
+          <button
+            onClick={() => exportAdvancesToExcel(activeFactory?.factory_name || 'Vaghani Group', filtered as (AdvancePayment & { employee: Employee })[], `Advances_${dateFrom}_${dateTo}`)}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-3 py-2.5 sm:py-2 text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition order-2 sm:order-1"
+          >
+            <Download className="w-4 h-4" />
+            Export
+          </button>
         </div>
       </div>
 
