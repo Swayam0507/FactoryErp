@@ -9,7 +9,7 @@ import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { formatDate, formatCurrency, getCurrentMonthYear, getMonthRange, todayStr } from '@/lib/utils';
 import {
   Plus, Search, Download, Pencil, Trash2,
-  ChevronLeft, ChevronRight, Loader2, X, MessageSquare
+  ChevronLeft, ChevronRight, Loader2, X, MessageSquare, Filter
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -122,34 +122,31 @@ export default function AdvancesPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search…"
+            placeholder="Search advances by employee or reason..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="pl-9 pr-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm"
           />
         </div>
-        <select
-          value={employeeFilter}
-          onChange={(e) => { setEmployeeFilter(e.target.value); setPage(1); }}
-          className="border border-slate-200 dark:border-slate-700 rounded-lg text-sm px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">All Employees</option>
-          {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}
-        </select>
-        <input type="date" value={dateFrom} onChange={(e) => {
-          if (e.target.value > dateTo) toast.error('From date cannot be later than To date');
-          else { setDateFrom(e.target.value); setPage(1); }
-        }} className="border border-slate-200 dark:border-slate-700 rounded-lg text-sm px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <span className="self-center text-slate-400 text-sm">to</span>
-        <input type="date" value={dateTo} onChange={(e) => {
-          if (e.target.value < dateFrom) toast.error('To date cannot be earlier than From date');
-          else { setDateTo(e.target.value); setPage(1); }
-        }} className="border border-slate-200 dark:border-slate-700 rounded-lg text-sm px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div className="relative w-full sm:w-64">
+          <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <select
+            value={employeeFilter}
+            onChange={(e) => { setEmployeeFilter(e.target.value); setPage(1); }}
+            className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none text-sm cursor-pointer"
+          >
+            <option value="">All Employees</option>
+            {employees.map((e) => (
+              <option key={e.id} value={e.id}>{e.full_name}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Desktop Table */}
