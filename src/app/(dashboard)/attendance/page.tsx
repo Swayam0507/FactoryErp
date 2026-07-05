@@ -23,11 +23,9 @@ type AttendanceRecord = Attendance & { employee: Employee; marked_by?: { name: s
 const PAGE_SIZE = 20;
 
 export default function AttendancePage() {
-  const { month, year } = getCurrentMonthYear();
-  const { from, to } = getMonthRange(month, year);
-
-  const [dateFrom, setDateFrom] = useState(from);
-  const [dateTo, setDateTo] = useState(to);
+  const today = todayStr();
+  const [dateFrom, setDateFrom] = useState(today);
+  const [dateTo, setDateTo] = useState(today);
   const [employeeFilter, setEmployeeFilter] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);

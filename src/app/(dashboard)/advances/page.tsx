@@ -6,7 +6,7 @@ import { useEmployees } from '@/hooks/useEmployees';
 import { useAuth } from '@/hooks/useAuth';
 import { useWhatsApp } from '@/hooks/useWhatsApp';
 import { useActiveFactory } from '@/hooks/useActiveFactory';
-import { formatDate, formatCurrency, getCurrentMonthYear, getMonthRange } from '@/lib/utils';
+import { formatDate, formatCurrency, getCurrentMonthYear, getMonthRange, todayStr } from '@/lib/utils';
 import {
   Plus, Search, Download, Pencil, Trash2,
   ChevronLeft, ChevronRight, Loader2, X, MessageSquare
@@ -22,11 +22,9 @@ import type { AdvancePayment, Employee } from '@/types';
 const PAGE_SIZE = 20;
 
 export default function AdvancesPage() {
-  const { month, year } = getCurrentMonthYear();
-  const { from, to } = getMonthRange(month, year);
-
-  const [dateFrom, setDateFrom] = useState(from);
-  const [dateTo, setDateTo] = useState(to);
+  const today = todayStr();
+  const [dateFrom, setDateFrom] = useState(today);
+  const [dateTo, setDateTo] = useState(today);
   const [employeeFilter, setEmployeeFilter] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
