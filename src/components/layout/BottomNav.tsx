@@ -27,11 +27,11 @@ export function BottomNav() {
   const mainNav = [
     { label: 'Home', href: '/', icon: LayoutDashboard, roles: ['super_admin', 'admin', 'viewer'] },
     { label: 'Attendance', href: '/attendance', icon: CalendarCheck, roles: ['super_admin', 'admin', 'viewer'] },
-    { label: 'Employees', href: '/employees', icon: Users, roles: ['super_admin', 'viewer'] },
+    { label: 'Advances', href: '/advances', icon: Wallet, roles: ['super_admin', 'viewer'] },
   ];
 
   const moreNav = [
-    { label: 'Advances', href: '/advances', icon: Wallet, roles: ['super_admin', 'viewer'] },
+    { label: 'Employees', href: '/employees', icon: Users, roles: ['super_admin', 'viewer'] },
     { label: 'Salary', href: '/salary', icon: BarChart3, roles: ['super_admin'] },
     { label: 'Reports', href: '/reports', icon: BarChart3, roles: ['super_admin'] },
     { label: 'Admin Users', href: '/admins', icon: ShieldCheck, roles: ['super_admin'] },
