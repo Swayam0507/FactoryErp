@@ -10,7 +10,7 @@ export function createClient() {
       {
         auth: {
           // Required to use WebAuthn Passkeys in Supabase
-          experimental_features: {
+          experimental: {
             passkey: true,
           }
         }
