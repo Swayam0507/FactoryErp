@@ -26,12 +26,15 @@ ${adminLine}Thank You.
 
 function buildAdvanceMessage(data: Record<string, string | number>, employeeName: string, factoryName?: string): string {
   const factoryDisplay = factoryName ? `${factoryName} by Vaghani Group` : 'Vaghani Group';
+  const modeLine = data.mode ? `Mode: ${data.mode}\n` : '';
+  const reasonLine = data.reason ? `Reason: ${data.reason}\n` : '';
+  
   return `Hello ${employeeName}
 
 Advance Payment Recorded ✓
 Amount: ₹${data.amount}
 Date: ${data.date}
-Remaining Payable Salary: ₹${data.payable}
+${modeLine}${reasonLine}Remaining Payable Salary: ₹${data.payable}
 
 Thank You.
 — ${factoryDisplay}`;

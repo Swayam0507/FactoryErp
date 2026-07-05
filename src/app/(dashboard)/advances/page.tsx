@@ -62,7 +62,7 @@ export default function AdvancesPage() {
         type: 'advance',
         employeeName: adv.employee.full_name,
         mobileNumber: adv.employee.mobile_number,
-        data: { amount: adv.amount.toFixed(2), date: adv.payment_date, payable: payable.toFixed(2) },
+        data: { amount: adv.amount.toFixed(2), date: adv.payment_date, payable: payable.toFixed(2), mode: adv.payment_mode || 'CASH', reason: adv.reason || '' },
       });
     } catch {
       toast.error('WhatsApp send failed');
@@ -349,7 +349,7 @@ function AdvanceModal({ editRecord, employees, userId, onClose, onSuccess, addAd
               type: 'advance',
               employeeName: emp.full_name,
               mobileNumber: emp.mobile_number,
-              data: { amount: data.amount.toFixed(2), date: data.payment_date, payable: payable.toFixed(2) },
+              data: { amount: data.amount.toFixed(2), date: data.payment_date, payable: payable.toFixed(2), mode: data.payment_mode || 'CASH', reason: data.reason || '' },
             });
           } catch {}
         }
