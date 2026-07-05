@@ -139,8 +139,8 @@ export default function EmployeesPage() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -149,8 +149,8 @@ export default function EmployeesPage() {
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Code</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Name</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Category</th>
-                <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden md:table-cell">Mobile</th>
-                <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden sm:table-cell">Rate/Att.</th>
+                <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Mobile</th>
+                <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Rate/Att.</th>
                 <th className="text-center px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Status</th>
                 <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Actions</th>
               </tr>
@@ -199,8 +199,8 @@ export default function EmployeesPage() {
                           <span className="text-[10px] text-slate-400 ml-1">{emp.machines_handled}m</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-500 hidden md:table-cell">{emp.mobile_number || '—'}</td>
-                      <td className="px-4 py-3 text-right font-medium text-slate-700 dark:text-slate-300 hidden sm:table-cell">
+                      <td className="px-4 py-3 text-slate-500">{emp.mobile_number || '—'}</td>
+                      <td className="px-4 py-3 text-right font-medium text-slate-700 dark:text-slate-300">
                         {formatCurrency(emp.rate_per_attendance)}
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -253,6 +253,77 @@ export default function EmployeesPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile Card List */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          [...Array(4)].map((_, i) => <div key={i} className="h-32 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 skeleton-shimmer" />)
+        ) : paginated.length === 0 ? (
+          <div className="text-center py-8 text-slate-400 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">No employees found</div>
+        ) : (
+          paginated.map((emp) => {
+            const cat = CATEGORY_BADGE[emp.category] || CATEGORY_BADGE.helper;
+            return (
+              <div key={emp.id} className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <Link href={`/employees/${emp.id}`} className="font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600">
+                      {emp.full_name}
+                    </Link>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="font-mono text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded">
+                        {emp.employee_code}
+                      </span>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium ${cat.bg} ${cat.text}`}>
+                        {cat.label}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                      emp.status === 'active'
+                        ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-400'
+                        : 'text-slate-500 bg-slate-50 dark:bg-slate-800 dark:text-slate-400'
+                    }`}>
+                      {emp.status}
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-sm">
+                  <div className="flex flex-col">
+                    <span className="text-slate-400 text-xs">Mobile</span>
+                    <span className="text-slate-700 dark:text-slate-300">{emp.mobile_number || '—'}</span>
+                  </div>
+                  <div className="flex flex-col text-right">
+                    <span className="text-slate-400 text-xs">Rate/Att.</span>
+                    <span className="text-slate-700 dark:text-slate-300 font-medium">{formatCurrency(emp.rate_per_attendance)}</span>
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 mt-1">
+                  {canWrite && (
+                    <button onClick={() => handleToggleStatus(emp)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 text-xs font-medium hover:bg-emerald-100 transition">
+                      {emp.status === 'active' ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />} {emp.status === 'active' ? 'Deactivate' : 'Activate'}
+                    </button>
+                  )}
+                  {canWrite && (
+                    <Link href={`/employees/${emp.id}/edit`} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-blue-600 bg-blue-50 dark:bg-blue-900/20 text-xs font-medium hover:bg-blue-100 transition">
+                      <Pencil className="w-3.5 h-3.5" /> Edit
+                    </Link>
+                  )}
+                  {isSuperAdmin && (
+                    <button onClick={() => handleDelete(emp)} disabled={deletingId === emp.id} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-red-600 bg-red-50 dark:bg-red-900/20 text-xs font-medium hover:bg-red-100 transition disabled:opacity-50">
+                      {deletingId === emp.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} Delete
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
 
         {/* Pagination */}
         {!loading && totalPages > 1 && (
@@ -279,7 +350,6 @@ export default function EmployeesPage() {
             </div>
           </div>
         )}
-      </div>
     </div>
   );
 }

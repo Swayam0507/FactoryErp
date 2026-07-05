@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
+import { BottomNav } from '@/components/layout/BottomNav';
 import { FactoryProvider } from '@/hooks/useActiveFactory';
 
 export default function DashboardLayout({
@@ -12,7 +13,6 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, loading, isAdmin } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,25 +52,15 @@ export default function DashboardLayout({
           <Sidebar />
         </div>
 
-        {/* Mobile Sidebar Overlay */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => setSidebarOpen(false)}
-            />
-            <div className="relative z-50 flex">
-              <Sidebar onClose={() => setSidebarOpen(false)} />
-            </div>
-          </div>
-        )}
-
         {/* Main Content */}
-        <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-          <Topbar onMenuClick={() => setSidebarOpen(true)} />
-          <main className="flex-1 overflow-y-auto scrollbar-thin p-4 sm:p-6 lg:p-8">
+        <div className="flex flex-col flex-1 min-w-0 overflow-hidden relative">
+          <Topbar />
+          <main className="flex-1 overflow-y-auto scrollbar-thin p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
             {children}
           </main>
+          
+          {/* Mobile Bottom Navigation */}
+          <BottomNav />
         </div>
       </div>
     </FactoryProvider>

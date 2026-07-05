@@ -8,7 +8,6 @@ import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { formatDate } from '@/lib/utils';
 
 interface TopbarProps {
-  onMenuClick: () => void;
   title?: string;
 }
 
@@ -180,19 +179,17 @@ function NotificationDropdown() {
   );
 }
 
-export function Topbar({ onMenuClick, title }: TopbarProps) {
+export function Topbar({ title }: TopbarProps) {
   const { admin } = useAuth();
 
   return (
-    <header className="h-16 glass-panel flex items-center px-6 gap-5 shrink-0 sticky top-0 z-30">
-      {/* Hamburger */}
-      <button
-        onClick={onMenuClick}
-        className="lg:hidden p-2 -ml-2 rounded-xl text-zinc-500 hover:text-zinc-700 hover:bg-zinc-100 transition"
-        aria-label="Open menu"
-      >
-        <Menu className="w-5 h-5" />
-      </button>
+    <header className="h-16 glass-panel flex items-center px-4 sm:px-6 gap-3 sm:gap-5 shrink-0 sticky top-0 z-30">
+      {/* Mobile Logo */}
+      <div className="lg:hidden flex items-center gap-2">
+        <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-md">
+          <FactoryIcon className="w-4 h-4 text-white" />
+        </div>
+      </div>
 
       {/* Page Title */}
       {title && (
