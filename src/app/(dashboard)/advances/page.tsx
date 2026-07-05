@@ -134,19 +134,6 @@ export default function AdvancesPage() {
             className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all text-sm"
           />
         </div>
-        <div className="relative w-full sm:w-64">
-          <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <select
-            value={employeeFilter}
-            onChange={(e) => { setEmployeeFilter(e.target.value); setPage(1); }}
-            className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 appearance-none text-sm cursor-pointer"
-          >
-            <option value="">All Employees</option>
-            {employees.map((e) => (
-              <option key={e.id} value={e.id}>{e.full_name}</option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {/* Desktop Table */}
