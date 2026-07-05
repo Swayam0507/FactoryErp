@@ -154,8 +154,8 @@ export default function AdvancesPage() {
         }} className="border border-slate-200 dark:border-slate-700 rounded-lg text-sm px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
-      {/* Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -165,7 +165,7 @@ export default function AdvancesPage() {
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Date</th>
                 <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Mode</th>
                 <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Amount</th>
-                <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden md:table-cell">Reason</th>
+                <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Reason</th>
                 {canWrite && <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Actions</th>}
               </tr>
             </thead>
@@ -195,7 +195,7 @@ export default function AdvancesPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right font-bold text-rose-600 dark:text-rose-400">{formatCurrency(adv.amount)}</td>
-                    <td className="px-4 py-3 text-slate-400 text-xs hidden md:table-cell">{adv.reason || '—'}</td>
+                    <td className="px-4 py-3 text-slate-400 text-xs">{adv.reason || '—'}</td>
                     {canWrite && (
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
@@ -211,9 +211,64 @@ export default function AdvancesPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile Card List */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          [...Array(4)].map((_, i) => <div key={i} className="h-28 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 skeleton-shimmer" />)
+        ) : paginated.length === 0 ? (
+          <div className="text-center py-8 text-slate-400 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">No advance records found</div>
+        ) : (
+          paginated.map((adv) => (
+            <div key={adv.id} className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
+              <div className="flex justify-between items-start">
+                <div>
+                  <p className="font-semibold text-slate-800 dark:text-slate-200">{adv.employee?.full_name}</p>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">{adv.employee?.employee_code}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-lg font-bold text-rose-600 dark:text-rose-400">{formatCurrency(adv.amount)}</p>
+                  <p className="text-xs font-medium text-slate-500 mt-0.5">{formatDate(adv.payment_date)}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-sm">
+                <div className="flex items-center gap-2">
+                  <span className="text-slate-400 text-xs">Mode:</span>
+                  <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider ${
+                    adv.payment_mode === 'RTGS' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400'
+                  }`}>
+                    {adv.payment_mode || 'CASH'}
+                  </span>
+                </div>
+                {adv.reason && (
+                  <span className="text-xs text-slate-500 truncate max-w-[150px]" title={adv.reason}>
+                    {adv.reason}
+                  </span>
+                )}
+              </div>
+
+              {canWrite && (
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 mt-1">
+                  <button onClick={() => handleResendWhatsApp(adv as AdvancePayment & { employee: Employee })} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 text-xs font-medium hover:bg-emerald-100 transition">
+                    <MessageSquare className="w-3.5 h-3.5" /> WA
+                  </button>
+                  <button onClick={() => { setEditRecord(adv as AdvancePayment & { employee: Employee }); setShowForm(true); }} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-blue-600 bg-blue-50 dark:bg-blue-900/20 text-xs font-medium hover:bg-blue-100 transition">
+                    <Pencil className="w-3.5 h-3.5" /> Edit
+                  </button>
+                  <button onClick={() => handleDelete(adv.id, adv.employee?.full_name || '')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-red-600 bg-red-50 dark:bg-red-900/20 text-xs font-medium hover:bg-red-100 transition">
+                    <Trash2 className="w-3.5 h-3.5" /> Delete
+                  </button>
+                </div>
+              )}
+            </div>
+          ))
+        )}
+      </div>
 
         {!loading && totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 py-3">
             <p className="text-sm text-slate-500">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}</p>
             <div className="flex items-center gap-1">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 disabled:opacity-40 transition"><ChevronLeft className="w-4 h-4" /></button>
@@ -222,7 +277,6 @@ export default function AdvancesPage() {
             </div>
           </div>
         )}
-      </div>
 
       {/* Advance Form Modal */}
       {showForm && (
