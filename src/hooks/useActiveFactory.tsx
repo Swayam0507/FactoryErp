@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import type { Factory } from '@/types';
@@ -17,7 +17,10 @@ interface FactoryContextType {
 const FactoryContext = createContext<FactoryContextType | undefined>(undefined);
 
 export function FactoryProvider({ children }: { children: React.ReactNode }) {
-  const supabase = createClient();
+  // Stable supabase client — same pattern as useAuth to prevent infinite re-renders
+  const supabaseRef = useRef(createClient());
+  const supabase = supabaseRef.current;
+
   const { admin, role, loading: authLoading } = useAuth();
   const [factories, setFactories] = useState<Factory[]>([]);
   const [activeFactoryId, setActiveFactoryIdState] = useState<string | null>(null);
@@ -42,15 +45,12 @@ export function FactoryProvider({ children }: { children: React.ReactNode }) {
           const exists = data.find((f) => f.id === savedId);
           if (exists) {
             setActiveFactoryIdState(savedId);
-            console.log('[useActiveFactory] super_admin: used savedId:', savedId);
           } else {
             setActiveFactoryIdState(data[0].id);
             localStorage.setItem('active_factory_id', data[0].id);
-            console.log('[useActiveFactory] super_admin: defaulted to data[0].id:', data[0].id);
           }
         } else {
           setActiveFactoryIdState(null);
-          console.log('[useActiveFactory] super_admin: no factories returned');
         }
       } else if (admin?.factory_id) {
         // Standard admin or viewer restricted to their assigned factory
@@ -63,19 +63,18 @@ export function FactoryProvider({ children }: { children: React.ReactNode }) {
         if (error) throw error;
         setFactories(data ? [data] : []);
         setActiveFactoryIdState(admin.factory_id);
-        console.log('[useActiveFactory] Standard admin factory resolved:', admin.factory_id);
       } else {
         setFactories([]);
         setActiveFactoryIdState(null);
-        console.log('[useActiveFactory] No role or factory_id. Set to null.');
       }
     } catch (err) {
       console.error('[useActiveFactory] Error fetching factories:', err);
     } finally {
       setLoading(false);
-      console.log('[useActiveFactory] fetchFactories completed. loading=false');
     }
-  }, [supabase, admin, role, authLoading]);
+  // supabase is now a stable ref — excluded from deps to prevent infinite loop
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [admin, role, authLoading]);
 
   useEffect(() => {
     fetchFactories();
