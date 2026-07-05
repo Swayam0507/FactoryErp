@@ -145,15 +145,15 @@ export default function AdminsPage() {
       </div>
 
       {/* Admins Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Name</th>
-              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 hidden sm:table-cell">Email</th>
-              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Factory</th>
-              <th className="text-center px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Role</th>
-              <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400">Actions</th>
+              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Name</th>
+              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Email</th>
+              <th className="text-left px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Factory</th>
+              <th className="text-center px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Role</th>
+              <th className="text-right px-4 py-3 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -179,8 +179,8 @@ export default function AdminsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-500 hidden sm:table-cell">{admin.email}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                  <td className="px-4 py-3 text-slate-500 whitespace-nowrap">{admin.email}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                     {admin.role === 'super_admin' ? (
                       <span className="text-xs text-slate-400 italic">All Factories</span>
                     ) : (
@@ -189,7 +189,7 @@ export default function AdminsPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="px-4 py-3 text-center whitespace-nowrap">
                     <select
                       value={admin.role}
                       onChange={(e) => handleRoleChange(admin, e.target.value as UserRole)}
@@ -201,7 +201,7 @@ export default function AdminsPage() {
                       <option value="viewer">Viewer</option>
                     </select>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1">
                       <button
                         onClick={() => handleResetDevices(admin)}
