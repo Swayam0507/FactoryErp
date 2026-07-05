@@ -144,8 +144,8 @@ export default function AdminsPage() {
         </button>
       </div>
 
-      {/* Admins Table */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
@@ -224,6 +224,78 @@ export default function AdminsPage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          [...Array(3)].map((_, i) => (
+            <div key={i} className="h-32 rounded-xl skeleton-shimmer" />
+          ))
+        ) : admins.length === 0 ? (
+          <div className="text-center py-12 text-slate-400 text-sm">No admins found</div>
+        ) : (
+          admins.map((admin) => (
+            <div key={admin.id} className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+              {/* Header: Avatar + Name + Role badge */}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                  {admin.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">{admin.name}</p>
+                    {admin.id === user?.id && (
+                      <span className="text-[10px] font-medium px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-full">You</span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-400 truncate">{admin.email}</p>
+                </div>
+                <span className={`text-[10px] font-semibold px-2 py-1 rounded-full whitespace-nowrap ${roleBadge[admin.role]}`}>
+                  {admin.role === 'super_admin' ? 'Super Admin' : admin.role === 'admin' ? 'Admin' : 'Viewer'}
+                </span>
+              </div>
+
+              {/* Info row */}
+              <div className="flex items-center justify-between text-xs px-1">
+                <div>
+                  <span className="text-slate-400">Factory: </span>
+                  <span className="font-medium text-slate-600 dark:text-slate-300">
+                    {admin.role === 'super_admin' ? 'All Factories' : ((admin as any).factory?.factory_name || 'No Factory')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Actions row */}
+              <div className="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <select
+                  value={admin.role}
+                  onChange={(e) => handleRoleChange(admin, e.target.value as UserRole)}
+                  disabled={admin.id === user?.id}
+                  className={`flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border-0 focus:outline-none focus:ring-2 focus:ring-blue-500 ${roleBadge[admin.role]} disabled:opacity-60`}
+                >
+                  <option value="super_admin">Super Admin</option>
+                  <option value="admin">Admin</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+                <button
+                  onClick={() => handleResetDevices(admin)}
+                  title="Reset Device Lock"
+                  className="p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition"
+                >
+                  <Smartphone className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => handleDelete(admin)}
+                  disabled={admin.id === user?.id || deletingId === admin.id}
+                  className="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-40"
+                >
+                  {deletingId === admin.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
       {/* Role descriptions */}
