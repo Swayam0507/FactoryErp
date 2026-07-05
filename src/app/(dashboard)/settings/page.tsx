@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { toast } from 'sonner';
-import { Save, Loader2, Upload, Factory as FactoryIcon, MessageSquare, Shield, Plus, ArrowLeft } from 'lucide-react';
+import { Save, Loader2, Upload, Factory as FactoryIcon, MessageSquare, Shield, Plus, ArrowLeft, Fingerprint } from 'lucide-react';
 import type { Factory } from '@/types';
 
 export default function SettingsPage() {
@@ -16,7 +16,7 @@ export default function SettingsPage() {
   const [selectedFactory, setSelectedFactory] = useState<Factory | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const [tab, setTab] = useState<'factory' | 'whatsapp'>('factory');
+  const [tab, setTab] = useState<'factory' | 'whatsapp' | 'security'>('factory');
   const [saving, setSaving] = useState(false);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
@@ -102,6 +102,21 @@ export default function SettingsPage() {
       await refreshFactories();
     }
     setSaving(false);
+  };
+
+  const [enrolling, setEnrolling] = useState(false);
+
+  const handleEnrollPasskey = async () => {
+    setEnrolling(true);
+    try {
+      const { error } = await supabase.auth.registerPasskey();
+      if (error) throw error;
+      toast.success('Biometric Passkey registered successfully!');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to register passkey');
+    } finally {
+      setEnrolling(false);
+    }
   };
 
   const handleCreateFactory = async (e: React.FormEvent) => {
@@ -274,6 +289,7 @@ export default function SettingsPage() {
             {[
               { id: 'factory' as const, label: 'Factory Info', icon: FactoryIcon },
               { id: 'whatsapp' as const, label: 'WhatsApp', icon: MessageSquare },
+              { id: 'security' as const, label: 'Security', icon: Shield },
             ].map((t) => (
               <button
                 key={t.id}
@@ -392,7 +408,32 @@ export default function SettingsPage() {
               </>
             )}
 
-            {canWrite && (
+            {tab === 'security' && (
+              <>
+                <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-4 text-sm text-emerald-700 dark:text-emerald-300">
+                  <p className="font-medium mb-1">Passkeys & Biometrics</p>
+                  <p className="text-emerald-600 dark:text-emerald-400">
+                    Register this device's biometric sensor (Touch ID, Face ID, Windows Hello) to log in securely without a password.
+                  </p>
+                </div>
+                
+                <div>
+                  <button
+                    onClick={handleEnrollPasskey}
+                    disabled={enrolling}
+                    className="flex items-center gap-2 px-6 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-medium text-sm rounded-lg transition shadow-sm disabled:opacity-60 cursor-pointer"
+                  >
+                    {enrolling ? <Loader2 className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-4 h-4 text-emerald-600" />}
+                    Register Device Biometrics
+                  </button>
+                  <p className="text-xs text-slate-400 mt-2">
+                    Note: Your browser might prompt you to authenticate with your fingerprint or face to complete registration.
+                  </p>
+                </div>
+              </>
+            )}
+
+            {canWrite && tab !== 'security' && (
               <button
                 onClick={handleSave}
                 disabled={saving}

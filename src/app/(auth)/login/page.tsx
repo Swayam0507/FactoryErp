@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
-import { Building2, Eye, EyeOff, Lock, Mail, Loader2, KeyRound } from 'lucide-react';
+import { Building2, Eye, EyeOff, Lock, Mail, Loader2, KeyRound, Fingerprint } from 'lucide-react';
 import { UAParser } from 'ua-parser-js';
 import Image from 'next/image';
 
@@ -165,6 +165,21 @@ export default function LoginPage() {
     setResetMode(false);
   };
 
+  const handlePasskeyLogin = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPasskey();
+      if (error) throw error;
+      toast.success('Welcome back!');
+      router.push('/');
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err.message || 'Passkey login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-md relative z-10">
       {/* Logo Card */}
@@ -271,6 +286,29 @@ export default function LoginPage() {
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {resetMode ? 'Send Reset Email' : step === 'otp' ? 'Verify Code' : 'Sign In'}
           </button>
+          
+          {!resetMode && step === 'login' && (
+            <div className="mt-4">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-zinc-200"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-white text-zinc-500">Or continue with</span>
+                </div>
+              </div>
+              
+              <button
+                type="button"
+                onClick={handlePasskeyLogin}
+                disabled={loading}
+                className="mt-4 w-full flex items-center justify-center gap-2 py-3 px-4 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold rounded-xl transition-all duration-300 border border-zinc-200 disabled:opacity-60"
+              >
+                <Fingerprint className="w-5 h-5 text-indigo-600" />
+                Biometrics / Passkey
+              </button>
+            </div>
+          )}
         </form>
 
         {/* Toggle reset mode / Back to login */}

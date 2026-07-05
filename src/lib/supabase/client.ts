@@ -6,7 +6,15 @@ export function createClient() {
   if (!client) {
     client = createBrowserClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        auth: {
+          // Required to use WebAuthn Passkeys in Supabase
+          experimental_features: {
+            passkey: true,
+          }
+        }
+      }
     );
   }
   return client;
