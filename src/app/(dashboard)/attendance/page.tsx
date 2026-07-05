@@ -91,6 +91,7 @@ export default function AttendancePage() {
           currentSalary: currentSalary.toFixed(2),
           advance: totalAdvance.toFixed(2),
           payable: payable.toFixed(2),
+          adminName: (rec as AttendanceRecord).marked_by?.name || 'Admin',
         },
       });
     } catch { toast.error('WhatsApp send failed'); }

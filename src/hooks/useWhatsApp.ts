@@ -34,7 +34,7 @@ export function useWhatsApp() {
     const factoryName = baseFactory ? `${baseFactory} by Vaghani Group` : 'Vaghani Group';
 
     if (payload.type === 'attendance') {
-      message = `Hello ${employeeName},\n\nYour attendance has been recorded.\nToday's Attendance: ${data.todayAttendance}\nTotal Monthly: ${data.monthlyAttendance}\n\nCurrent Salary: Rs. ${data.currentSalary}\nAdvances: Rs. ${data.advance}\n*Net Payable: Rs. ${data.payable}*\n\nThank you,\n${factoryName}`;
+      message = `Hello ${employeeName},\n\nYour attendance has been recorded.\nToday's Attendance: ${data.todayAttendance}\nTotal Monthly: ${data.monthlyAttendance}\n\nCurrent Salary: Rs. ${data.currentSalary}\nAdvances: Rs. ${data.advance}\n*Net Payable: Rs. ${data.payable}*\n\nMarked by: ${data.adminName || 'Admin'}\n\nThank you,\n${factoryName}`;
     } else if (payload.type === 'advance') {
       message = `Hello ${employeeName},\n\nAn advance payment of Rs. ${data.amount} has been recorded.\nMode: ${data.mode}\nReason: ${data.reason}\n\nThank you,\n${factoryName}`;
     } else if (payload.type === 'salary') {

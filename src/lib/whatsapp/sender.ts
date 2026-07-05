@@ -11,6 +11,7 @@ interface WhatsAppMessage {
 
 function buildAttendanceMessage(data: Record<string, string | number>, employeeName: string, factoryName?: string): string {
   const factoryDisplay = factoryName ? `${factoryName} by Vaghani Group` : 'Vaghani Group';
+  const adminLine = data.adminName ? `Marked by: ${data.adminName}\n\n` : 'Marked by: Admin\n\n';
   return `Hello ${employeeName}
 
 Today's Attendance: ${data.todayAttendance}
@@ -19,7 +20,7 @@ Current Salary: ₹${data.currentSalary}
 Advance Taken: ₹${data.advance}
 Payable Amount: ₹${data.payable}
 
-Thank You.
+${adminLine}Thank You.
 — ${factoryDisplay}`;
 }
 

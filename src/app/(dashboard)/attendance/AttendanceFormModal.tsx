@@ -21,7 +21,7 @@ interface Props {
 }
 
 export default function AttendanceFormModal({ editRecord, employees, onClose, onSuccess }: Props) {
-  const { user } = useAuth();
+  const { user, admin } = useAuth();
   const { sendNotification } = useWhatsApp();
   const supabase = createClient();
   const [loading, setLoading] = useState(false);
@@ -103,6 +103,7 @@ export default function AttendanceFormModal({ editRecord, employees, onClose, on
               currentSalary: currentSalary.toFixed(2),
               advance: totalAdvance.toFixed(2),
               payable: payable.toFixed(2),
+              adminName: admin?.name || 'Admin',
             },
           });
         } catch {}
