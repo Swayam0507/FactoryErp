@@ -304,15 +304,15 @@ export default function AdminsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="bg-white dark:bg-slate-900 rounded-lg p-3">
             <p className="font-semibold text-purple-700 dark:text-purple-400 mb-1">Super Admin</p>
-            <p className="text-slate-500">Full access including settings and admin management</p>
+            <p className="text-slate-500">Full access — employees, attendance, advances, salary, reports, settings & admin management across all factories</p>
           </div>
           <div className="bg-white dark:bg-slate-900 rounded-lg p-3">
             <p className="font-semibold text-blue-700 dark:text-blue-400 mb-1">Admin</p>
-            <p className="text-slate-500">Manage employees, attendance, advances and reports</p>
+            <p className="text-slate-500">Attendance management only — can mark attendance & bulk entry for their assigned factory</p>
           </div>
           <div className="bg-white dark:bg-slate-900 rounded-lg p-3">
             <p className="font-semibold text-slate-600 dark:text-slate-400 mb-1">Viewer</p>
-            <p className="text-slate-500">Read-only access to all reports and data</p>
+            <p className="text-slate-500">Read-only access to dashboard and attendance data, no editing or management</p>
           </div>
         </div>
       </div>
