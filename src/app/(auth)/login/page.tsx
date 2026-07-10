@@ -60,7 +60,6 @@ export default function LoginPage() {
 
         toast.success('Welcome back!');
         router.push('/');
-        router.refresh();
         return;
       }
 
@@ -141,7 +140,6 @@ export default function LoginPage() {
 
       toast.success('Welcome! New device registered.');
       router.push('/');
-      router.refresh();
     } catch (err: any) {
       toast.error(err.message);
       // If they failed at OTP or Device limit, let them stay on OTP screen or restart
@@ -172,7 +170,6 @@ export default function LoginPage() {
       if (error) throw error;
       toast.success('Welcome back!');
       router.push('/');
-      router.refresh();
     } catch (err: any) {
       toast.error(err.message || 'Passkey login failed');
     } finally {

@@ -20,11 +20,8 @@ export default function DashboardLayout({
   // Admin role is attendance-only — block direct URL access to restricted pages
   const ADMIN_BLOCKED_PREFIXES = ['/salary', '/reports', '/advances', '/employees', '/settings', '/admins'];
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    }
-  }, [user, loading, router]);
+  // NOTE: Auth redirect to /login is handled by middleware (server-side).
+  // No client-side useEffect redirect needed — this prevents the reload loop.
 
   useEffect(() => {
     if (!loading && isAdmin) {
@@ -36,7 +33,7 @@ export default function DashboardLayout({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, loading, pathname]);
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-zinc-50">
         <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />

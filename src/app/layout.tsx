@@ -5,8 +5,6 @@ import { Toaster } from 'sonner';
 
 const font = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans' });
 
-export const dynamic = 'force-dynamic';
-
 export const metadata: Metadata = {
   title: 'Vaghani ERP',
   description:
