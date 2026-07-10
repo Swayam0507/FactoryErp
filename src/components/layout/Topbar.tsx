@@ -128,7 +128,12 @@ function NotificationDropdown() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 max-h-[85vh] bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 z-50 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-4 duration-200">
+        <>
+          {/* Mobile backdrop */}
+          <div className="fixed inset-0 bg-black/20 z-40 sm:hidden" onClick={() => setIsOpen(false)} />
+          
+          {/* Dropdown — fixed on mobile, absolute on desktop */}
+          <div className="fixed inset-x-3 top-16 z-50 sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 max-h-[75vh] sm:max-h-[85vh] bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800 overflow-hidden flex flex-col animate-in fade-in slide-in-from-top-4 duration-200">
           <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50 shrink-0">
             <h3 className="font-semibold text-slate-800 dark:text-slate-100">Notifications</h3>
             <div className="flex gap-2">
@@ -157,7 +162,7 @@ function NotificationDropdown() {
                     onClick={() => { if (!n.is_read) markAsRead(n.id); }}
                   >
                     <div className="shrink-0 mt-0.5">{getIcon(n.type)}</div>
-                    <div className="flex-1 space-y-1">
+                    <div className="flex-1 min-w-0 space-y-1">
                       <p className={`text-sm ${n.is_read ? 'text-slate-600 dark:text-slate-300 font-medium' : 'text-slate-900 dark:text-white font-semibold'}`}>
                         {n.title}
                       </p>
@@ -174,6 +179,7 @@ function NotificationDropdown() {
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );
