@@ -48,7 +48,23 @@ export default function RootLayout({
             __html: `
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js');
+                  // Guard: only allow ONE reload per page lifecycle when a new
+                  // service worker takes control. Without this, skipWaiting() +
+                  // clients.claim() can cause an infinite reload loop.
+                  var refreshing = false;
+                  navigator.serviceWorker.addEventListener('controllerchange', function() {
+                    if (refreshing) return;
+                    // Only reload if we already had a controller (i.e., this is an UPDATE,
+                    // not a first-time install). On first install, controller was null,
+                    // so we should NOT reload — the page is already loading fresh content.
+                    if (!navigator.serviceWorker.controller) return;
+                    refreshing = true;
+                    window.location.reload();
+                  });
+
+                  navigator.serviceWorker.register('/sw.js').catch(function(err) {
+                    console.warn('SW registration failed:', err);
+                  });
                 });
               }
             `,
