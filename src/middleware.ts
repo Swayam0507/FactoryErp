@@ -29,25 +29,32 @@ export async function middleware(request: NextRequest) {
     }
   );
 
+  const { pathname } = request.nextUrl;
+
+  // Skip auth check for public assets and static files to avoid timeouts
+  if (
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/api/whatsapp') ||
+    pathname.startsWith('/sw.js') ||
+    pathname.startsWith('/manifest.json') ||
+    pathname.startsWith('/workbox-') ||
+    pathname.match(/\.(ico|png|jpg|jpeg|svg|webp|css|js|json)$/)
+  ) {
+    return supabaseResponse;
+  }
+
   // IMPORTANT: Do NOT use supabase.auth.getSession() — it doesn't refresh the token.
   // Always use getUser() which validates the token and refreshes if needed.
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-
   // If user is NOT logged in and trying to access a protected route → redirect to /login
   if (
     !user &&
     !pathname.startsWith('/login') &&
     !pathname.startsWith('/reset-password') &&
-    !pathname.startsWith('/api/auth') &&
-    !pathname.startsWith('/api/whatsapp') &&
-    !pathname.startsWith('/_next') &&
-    !pathname.startsWith('/sw.js') &&
-    !pathname.startsWith('/manifest.json') &&
-    !pathname.match(/\.(ico|png|jpg|jpeg|svg|webp|css|js)$/)
+    !pathname.startsWith('/api/auth')
   ) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
@@ -55,7 +62,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // If user IS logged in and trying to access /login → redirect to dashboard
-  if (user && pathname.startsWith('/login')) {
+  if (user && (pathname.startsWith('/login') || pathname.startsWith('/reset-password'))) {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     return NextResponse.redirect(url);
