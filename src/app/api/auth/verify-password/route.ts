@@ -39,9 +39,10 @@ export async function POST(request: Request) {
     // Password is correct. We don't want to actually log them in here on the client side,
     // we just needed to verify the credentials.
     return NextResponse.json({ success: true, user: data.user });
-  } catch (err) {
+  } catch (err: any) {
+    console.error('Verify Password Error:', err);
     return NextResponse.json(
-      { error: 'Internal Server Error' },
+      { error: err.message || 'Internal Server Error' },
       { status: 500 }
     );
   }

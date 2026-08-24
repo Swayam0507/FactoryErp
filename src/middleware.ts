@@ -35,6 +35,7 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api/whatsapp') ||
+    pathname.startsWith('/api/auth') ||
     pathname.startsWith('/sw.js') ||
     pathname.startsWith('/manifest.json') ||
     pathname.startsWith('/workbox-') ||
