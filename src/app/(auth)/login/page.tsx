@@ -125,7 +125,7 @@ export default function LoginPage() {
           {resetMode
             ? 'Enter your email to receive a reset link.'
             : step === 'otp'
-              ? 'Enter the 8-digit code sent to your email.'
+              ? 'Enter the code sent to your email.'
               : 'Enter your credentials to access the dashboard.'}
         </p>
 
@@ -196,8 +196,10 @@ export default function LoginPage() {
                   onChange={(e) => setOtp(e.target.value)}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl text-zinc-900 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all text-sm shadow-sm font-mono tracking-widest"
-                  placeholder="12345678"
-                  maxLength={8}
+                  placeholder="Code from email"
+                  maxLength={10}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                 />
               </div>
             </div>
