@@ -77,7 +77,7 @@ export interface Factory {
   factory_address: string;
   logo_url: string;
   whatsapp_phone_id: string;
-  whatsapp_token: string;
+  // The access token is stored server-side in factory_secrets and is never sent to the browser.
   whatsapp_enabled: boolean;
   created_at?: string;
   updated_at?: string;

@@ -16,6 +16,7 @@ interface Device {
   id: string;
   name: string;
   timestamp: string | null;
+  lastUsed?: string | null;
 }
 
 export default function DeviceManagementPage() {
@@ -135,7 +136,11 @@ export default function DeviceManagementPage() {
                           <p className="text-xs text-zinc-500 mt-1">
                             Authorized: {device.timestamp ? new Date(device.timestamp).toLocaleString() : 'Unknown'}
                           </p>
-                          <p className="text-[10px] text-zinc-600 font-mono mt-0.5">ID: {device.id}</p>
+                          {device.lastUsed && (
+                            <p className="text-xs text-zinc-500 mt-0.5">
+                              Last used: {new Date(device.lastUsed).toLocaleString()}
+                            </p>
+                          )}
                         </div>
                         <button
                           onClick={() => handleRevoke(admin.id, device.id)}

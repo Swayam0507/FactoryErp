@@ -104,11 +104,10 @@ export function useEmployees(includeInactive = false) {
     await fetchEmployees();
   };
 
+  // "Delete" moves the employee and their full history (attendance,
+  // advances, salary) to the Archive, where it is kept for 3 months.
   const deleteEmployee = async (id: string) => {
-    const { error: err } = await supabase
-      .from('employees')
-      .delete()
-      .eq('id', id);
+    const { error: err } = await supabase.rpc('archive_employee', { p_employee_id: id });
     if (err) throw new Error(err.message);
     await fetchEmployees();
   };

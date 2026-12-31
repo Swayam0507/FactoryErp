@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import {
+  Archive,
   LayoutDashboard,
   Users,
   CalendarCheck,
@@ -57,6 +58,12 @@ const navItems = [
     label: 'Reports',
     href: '/reports',
     icon: BarChart3,
+    roles: ['super_admin'],
+  },
+  {
+    label: 'Archive',
+    href: '/archive',
+    icon: Archive,
     roles: ['super_admin'],
   },
   {

@@ -1,15 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
-import { Building2, Eye, EyeOff, Lock, Mail, Loader2, KeyRound, Fingerprint } from 'lucide-react';
-import { UAParser } from 'ua-parser-js';
+import { Eye, EyeOff, Lock, Mail, Loader2, KeyRound, Fingerprint } from 'lucide-react';
 import Image from 'next/image';
 
 export default function LoginPage() {
-  const router = useRouter();
   const supabase = createClient();
 
   const [email, setEmail] = useState('');
@@ -20,72 +17,31 @@ export default function LoginPage() {
   const [resetMode, setResetMode] = useState(false);
   const [step, setStep] = useState<'login' | 'otp'>('login');
 
+  // Device lock + OTP are enforced on the server (see /api/auth/*).
+  // The browser never decides whether a device is trusted.
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      // Step 1: Verify Password Securely without setting cookies
-      const res = await fetch('/api/auth/verify-password', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Invalid credentials');
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Invalid credentials');
-      }
-
-      // Check device authorization BEFORE sending OTP
-      const deviceIds: string[] = data.user?.user_metadata?.device_ids || [];
-      const deviceInfo: any[] = data.user?.user_metadata?.device_info || [];
-
-      let currentDeviceId = localStorage.getItem('deviceId');
-      if (!currentDeviceId) {
-        currentDeviceId = crypto.randomUUID();
-        localStorage.setItem('deviceId', currentDeviceId);
-      }
-
-      const isAuthorized = deviceIds.includes(currentDeviceId) || deviceInfo.some(d => d.id === currentDeviceId);
-
-      // If device is already authorized, just log them in immediately without OTP!
-      if (isAuthorized) {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
-        if (signInError) throw signInError;
-
+      if (data.status === 'ok') {
         toast.success('Welcome back!');
-        router.push('/');
+        window.location.assign('/');
         return;
-      }
-
-      // If it's a new device, check if they already have 2 devices
-      const totalDevices = new Set([...deviceIds, ...deviceInfo.map(d => d.id)]).size;
-      if (totalDevices >= 2) {
-        throw new Error('Device limit reached. Please ask a Super Admin to reset your devices.');
-      }
-
-      // Only send OTP for unauthorized/new devices
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: false
-        }
-      });
-
-      if (otpError) {
-        console.error('OTP Error:', otpError);
-        throw new Error('Failed to send OTP: ' + otpError.message);
       }
 
       toast.success('New device detected. OTP sent to your email!');
       setStep('otp');
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -96,53 +52,18 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // Verify OTP and create session
-      const { data: { user }, error } = await supabase.auth.verifyOtp({
-        email,
-        token: otp,
-        type: 'email'
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ otp }),
       });
-
-      if (error) throw error;
-      if (!user) throw new Error('No user returned');
-
-      // 2-Device Lock Logic for NEW device
-      let currentDeviceId = localStorage.getItem('deviceId');
-      if (!currentDeviceId) {
-        currentDeviceId = crypto.randomUUID();
-        localStorage.setItem('deviceId', currentDeviceId);
-      }
-
-      let deviceIds: string[] = user.user_metadata?.device_ids || [];
-      let deviceInfo: any[] = user.user_metadata?.device_info || [];
-
-      const isAuthorized = deviceIds.includes(currentDeviceId) || deviceInfo.some(d => d.id === currentDeviceId);
-
-      if (!isAuthorized) {
-        const parser = new UAParser(window.navigator.userAgent);
-        const result = parser.getResult();
-        const browser = result.browser.name || 'Unknown Browser';
-        const os = result.os.name || 'Unknown OS';
-        const deviceName = `${browser} on ${os}`;
-
-        const newDeviceInfo = [...deviceInfo, {
-          id: currentDeviceId,
-          name: deviceName,
-          timestamp: new Date().toISOString()
-        }];
-
-        const { error: updateError } = await supabase.auth.updateUser({
-          data: { device_info: newDeviceInfo }
-        });
-
-        if (updateError) throw updateError;
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Invalid code');
 
       toast.success('Welcome! New device registered.');
-      router.push('/');
-    } catch (err: any) {
-      toast.error(err.message);
-      // If they failed at OTP or Device limit, let them stay on OTP screen or restart
+      window.location.assign('/');
+    } catch (err) {
+      toast.error((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -166,10 +87,18 @@ export default function LoginPage() {
   const handlePasskeyLogin = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPasskey();
+      const { error } = await supabase.auth.signInWithPasskey();
       if (error) throw error;
+
+      // A passkey login still has to come from a registered device.
+      const res = await fetch('/api/auth/session', { method: 'POST' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        await supabase.auth.signOut({ scope: 'local' });
+        throw new Error(data.error || 'This device is not registered. Sign in with password and OTP.');
+      }
       toast.success('Welcome back!');
-      router.push('/');
+      window.location.assign('/');
     } catch (err: any) {
       toast.error(err.message || 'Passkey login failed');
     } finally {

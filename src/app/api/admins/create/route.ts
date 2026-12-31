@@ -1,15 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createServerClient } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/server';
+import { getVerifiedCaller } from '@/lib/auth/device';
 
 export async function POST(request: NextRequest) {
-  // Verify caller is super_admin
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const { data: caller } = await supabase.from('admins').select('role').eq('id', user.id).single();
-  if (!caller || caller.role !== 'super_admin') {
+  // Verify caller is super_admin on a verified device
+  const caller = await getVerifiedCaller();
+  if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (caller.role !== 'super_admin') {
     return NextResponse.json({ error: 'Forbidden — Super Admin only' }, { status: 403 });
   }
 

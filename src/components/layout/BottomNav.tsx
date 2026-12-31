@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import {
+  Archive,
   LayoutDashboard,
   Users,
   CalendarCheck,
@@ -34,6 +35,7 @@ export function BottomNav() {
     { label: 'Employees', href: '/employees', icon: Users, roles: ['super_admin', 'viewer'] },
     { label: 'Salary', href: '/salary', icon: BarChart3, roles: ['super_admin'] },
     { label: 'Reports', href: '/reports', icon: BarChart3, roles: ['super_admin'] },
+    { label: 'Archive', href: '/archive', icon: Archive, roles: ['super_admin'] },
     { label: 'Admin Users', href: '/admins', icon: ShieldCheck, roles: ['super_admin'] },
     { label: 'Settings', href: '/settings', icon: Settings, roles: ['super_admin'] },
   ];

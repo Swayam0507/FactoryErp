@@ -24,6 +24,10 @@ export default function SettingsPage() {
   const [newName, setNewName] = useState('');
   const [newAddress, setNewAddress] = useState('');
 
+  // WhatsApp token: write-only. The browser only learns whether one is saved.
+  const [tokenInput, setTokenInput] = useState('');
+  const [tokenIsSet, setTokenIsSet] = useState(false);
+
   // Mode: if super admin, we show the list. If not super admin, we lock to the active factory.
   const [viewMode, setViewMode] = useState<'list' | 'edit'>('list');
 
@@ -35,7 +39,20 @@ export default function SettingsPage() {
     }
   }, [activeFactory, isSuperAdmin]);
 
+  const selectedFactoryId = selectedFactory?.id;
+  useEffect(() => {
+    if (!selectedFactoryId || !canWrite) return;
+    let cancelled = false;
+    fetch(`/api/settings/whatsapp-token?factoryId=${encodeURIComponent(selectedFactoryId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!cancelled && d) setTokenIsSet(Boolean(d.isSet)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [selectedFactoryId, canWrite]);
+
   const handleSelectFactoryForEdit = (f: Factory) => {
+    setTokenInput('');
+    setTokenIsSet(false);
     setSelectedFactory(f);
     setLogoPreview(f.logo_url || null);
     setLogoFile(null);
@@ -88,14 +105,29 @@ export default function SettingsPage() {
         factory_address: selectedFactory.factory_address,
         logo_url: logoUrl,
         whatsapp_phone_id: selectedFactory.whatsapp_phone_id,
-        whatsapp_token: selectedFactory.whatsapp_token,
         whatsapp_enabled: selectedFactory.whatsapp_enabled,
         updated_at: new Date().toISOString(),
       })
       .eq('id', selectedFactory.id);
 
-    if (error) {
-      toast.error(error.message);
+    // Save a new WhatsApp token through the server (never stored in the browser).
+    let tokenError: string | null = null;
+    if (!error && tokenInput.trim()) {
+      const res = await fetch('/api/settings/whatsapp-token', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ factoryId: selectedFactory.id, token: tokenInput.trim() }),
+      });
+      if (res.ok) {
+        setTokenIsSet(true);
+        setTokenInput('');
+      } else {
+        tokenError = (await res.json().catch(() => null))?.error || 'Could not save WhatsApp token';
+      }
+    }
+
+    if (error || tokenError) {
+      toast.error(error?.message || tokenError);
     } else {
       toast.success('Settings saved!');
       setSelectedFactory((prev) => prev ? { ...prev, logo_url: logoUrl } : prev);
@@ -398,10 +430,11 @@ export default function SettingsPage() {
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Access Token</label>
                   <input
                     type="password"
+                    autoComplete="off"
                     disabled={!canWrite}
-                    value={selectedFactory.whatsapp_token || ''}
-                    onChange={(e) => setSelectedFactory((s) => s ? { ...s, whatsapp_token: e.target.value } : s)}
-                    placeholder="EAAxxxxxxxxxxxxxxxx…"
+                    value={tokenInput}
+                    onChange={(e) => setTokenInput(e.target.value)}
+                    placeholder={tokenIsSet ? '•••••••• saved — type a new token to replace it' : 'EAAxxxxxxxxxxxxxxxx…'}
                     className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono disabled:opacity-60"
                   />
                 </div>
