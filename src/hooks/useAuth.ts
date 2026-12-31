@@ -13,22 +13,25 @@ interface AuthState {
 }
 
 /**
- * Check if the current browser device is authorized for this user.
- * Returns true if authorized (or if no device lock is configured yet).
+ * Asks the server whether this login session passed the device check.
+ * The real protection is in the database (RLS needs a verified session);
+ * this only signs out a session that would otherwise see empty pages.
+ * Cached per user so the many useAuth() instances on a page share one call.
  */
-function isDeviceAuthorized(userMetadata: Record<string, any> | undefined): boolean {
-  const deviceIds: string[] = userMetadata?.device_ids || [];
-  const deviceInfo: { id: string }[] = userMetadata?.device_info || [];
-  const currentDeviceId = localStorage.getItem('deviceId');
+let deviceCheck: { userId: string; result: Promise<boolean> } | null = null;
 
-  // No device lock configured yet — allow
-  if (deviceIds.length === 0 && deviceInfo.length === 0) return true;
-
-  // No local device ID — not authorized
-  if (!currentDeviceId) return false;
-
-  // Check both old and new format
-  return deviceIds.includes(currentDeviceId) || deviceInfo.some(d => d.id === currentDeviceId);
+function isSessionVerified(userId: string): Promise<boolean> {
+  if (deviceCheck?.userId === userId) return deviceCheck.result;
+  const result = fetch('/api/auth/session', { method: 'POST' })
+    .then(async (res) => {
+      if (res.ok) return true;
+      // 401/403 = not verified. Other errors (server down) = don't log out.
+      if (res.status === 401 || res.status === 403) return false;
+      return true;
+    })
+    .catch(() => true);
+  deviceCheck = { userId, result };
+  return result;
 }
 
 export function useAuth() {
@@ -65,9 +68,11 @@ export function useAuth() {
       if (cancelled) return;
 
       if (user) {
-        if (!isDeviceAuthorized(user.user_metadata)) {
-          await supabase.auth.signOut();
+        if (!(await isSessionVerified(user.id))) {
+          deviceCheck = null;
+          await supabase.auth.signOut({ scope: 'local' });
           if (!cancelled) setState({ user: null, admin: null, role: null, loading: false });
+          if (window.location.pathname !== '/login') window.location.replace('/login');
           return;
         }
 
@@ -85,9 +90,11 @@ export function useAuth() {
         if (cancelled) return;
 
         if (session?.user) {
-          if (!isDeviceAuthorized(session.user.user_metadata)) {
-            await supabase.auth.signOut();
+          if (!(await isSessionVerified(session.user.id))) {
+            deviceCheck = null;
+            await supabase.auth.signOut({ scope: 'local' });
             if (!cancelled) setState({ user: null, admin: null, role: null, loading: false });
+            if (window.location.pathname !== '/login') window.location.replace('/login');
             return;
           }
 
@@ -114,6 +121,7 @@ export function useAuth() {
   }, []);
 
   const signOut = useCallback(async () => {
+    deviceCheck = null;
     await supabase.auth.signOut();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

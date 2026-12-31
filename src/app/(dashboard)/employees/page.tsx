@@ -53,11 +53,11 @@ export default function EmployeesPage() {
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const handleDelete = async (emp: Employee) => {
-    if (!confirm(`Delete employee "${emp.full_name}"? This cannot be undone.`)) return;
+    if (!confirm(`Delete employee "${emp.full_name}"?\n\nTheir full history (attendance, advances, salary) will be moved to the Archive and kept for 3 months. You can restore it from the Archive page.`)) return;
     setDeletingId(emp.id);
     try {
       await deleteEmployee(emp.id);
-      toast.success(`${emp.full_name} deleted`);
+      toast.success(`${emp.full_name} moved to Archive (kept for 3 months)`);
     } catch (err) {
       toast.error((err as Error).message);
     }

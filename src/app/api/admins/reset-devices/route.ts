@@ -1,15 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient as createServerClient } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getVerifiedCaller } from '@/lib/auth/device';
 
 export async function POST(request: NextRequest) {
-  // Verify caller is super_admin
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const { data: caller } = await supabase.from('admins').select('role').eq('id', user.id).single();
-  if (!caller || caller.role !== 'super_admin') {
+  // Verify caller is super_admin on a verified device
+  const caller = await getVerifiedCaller();
+  if (!caller) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (caller.role !== 'super_admin') {
     return NextResponse.json({ error: 'Forbidden — Super Admin only' }, { status: 403 });
   }
 
@@ -18,26 +15,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Missing userId' }, { status: 400 });
   }
 
-  // Use service role key to modify user metadata
-  const adminClient = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
-  );
-
-  const { data: { user: targetUser } } = await adminClient.auth.admin.getUserById(userId);
-  if (!targetUser) return NextResponse.json({ error: 'User not found' }, { status: 404 });
-
-  const { error: updateErr } = await adminClient.auth.admin.updateUserById(userId, {
-    user_metadata: { 
-      ...targetUser.user_metadata,
-      device_ids: [],
-      device_info: []
-    }
-  });
-
-  if (updateErr) {
-    return NextResponse.json({ error: updateErr.message }, { status: 400 });
+  // Deleting the devices also ends all their verified sessions (FK cascade).
+  const admin = createAdminClient();
+  const { error } = await admin.from('trusted_devices').delete().eq('user_id', userId);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
   return NextResponse.json({ success: true });

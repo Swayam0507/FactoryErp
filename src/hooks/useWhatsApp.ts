@@ -1,15 +1,9 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useActiveFactory } from '@/hooks/useActiveFactory';
 import { toast } from 'sonner';
-
-interface WhatsAppSettings {
-  whatsapp_enabled: boolean;
-  whatsapp_phone_id: string;
-  whatsapp_token: string;
-}
 
 export function useWhatsApp() {
   const supabase = createClient();

@@ -1,6 +1,8 @@
 -- ============================================================
 -- Factory ERP System — Supabase Schema
 -- Run this in your Supabase SQL Editor
+-- NOTE: after this file, also run category_migration.sql and
+--       security_archive_migration.sql (device lock, WhatsApp token, archive).
 -- ============================================================
 
 -- Enable required extensions
