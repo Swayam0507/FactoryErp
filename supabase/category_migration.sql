@@ -15,7 +15,7 @@ BEGIN
   ) THEN
     ALTER TABLE public.employees 
       ADD CONSTRAINT employees_category_check 
-      CHECK (category IN ('tfo', 'operator', 'supervisor', 'helper'));
+      CHECK (category IN ('tfo', 'operator', 'supervisor', 'master', 'helper'));
   END IF;
 END $$;
 

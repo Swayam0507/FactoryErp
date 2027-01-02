@@ -16,7 +16,7 @@ export const employeeSchema = z.object({
     .min(0, 'Rate cannot be negative')
     .max(100000, 'Rate too high'),
   status: z.enum(['active', 'inactive']).default('active'),
-  category: z.enum(['tfo', 'operator', 'supervisor', 'helper'], {
+  category: z.enum(['tfo', 'operator', 'supervisor', 'master', 'helper'], {
     required_error: 'Please select a category',
   }),
   machines_handled: z

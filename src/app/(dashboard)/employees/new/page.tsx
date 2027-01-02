@@ -17,6 +17,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   tfo: 'TFO',
   operator: 'Operator',
   supervisor: 'Supervisor',
+  master: 'Master',
   helper: 'Helper',
 };
 

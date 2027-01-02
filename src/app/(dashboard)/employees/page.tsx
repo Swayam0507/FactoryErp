@@ -20,6 +20,7 @@ const CATEGORY_BADGE: Record<string, { bg: string; text: string; label: string }
   tfo: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-400', label: 'TFO' },
   operator: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', label: 'Operator' },
   supervisor: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400', label: 'Supervisor' },
+  master: { bg: 'bg-emerald-100 dark:bg-emerald-900/30', text: 'text-emerald-700 dark:text-emerald-400', label: 'Master' },
   helper: { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-400', label: 'Helper' },
 };
 
@@ -134,6 +135,7 @@ export default function EmployeesPage() {
             <option value="tfo">TFO</option>
             <option value="operator">Operator</option>
             <option value="supervisor">Supervisor</option>
+            <option value="master">Master</option>
             <option value="helper">Helper</option>
           </select>
         </div>

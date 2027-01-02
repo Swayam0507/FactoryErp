@@ -14,7 +14,7 @@ export interface Admin {
 }
 
 export type EmployeeStatus = 'active' | 'inactive';
-export type EmployeeCategory = 'tfo' | 'operator' | 'supervisor' | 'helper';
+export type EmployeeCategory = 'tfo' | 'operator' | 'supervisor' | 'master' | 'helper';
 
 export interface Employee {
   id: string;
