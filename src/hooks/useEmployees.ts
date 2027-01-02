@@ -9,6 +9,7 @@ const CATEGORY_PREFIX: Record<EmployeeCategory, string> = {
   tfo: 'TFO',
   operator: 'OP',
   supervisor: 'SUP',
+  master: 'MST',
   helper: 'HLP',
 };
 
